@@ -1,0 +1,100 @@
+:root {
+  --bg: #fdf6f8;
+  --card: #ffffff;
+  --text: #2b2430;
+  --muted: #8a7f8f;
+  --accent: #e5487d;
+  --accent-soft: #ffe1ec;
+  --accent-2: #7c5cff;
+  --border: #f0e2e8;
+  --mark: #ffe9a8;
+  --shadow: 0 8px 30px rgba(80, 40, 70, 0.12);
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: linear-gradient(160deg, #fff3f7 0%, #f6f0ff 100%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", "Noto Sans JP", "Meiryo", "Microsoft YaHei", sans-serif;
+  line-height: 1.9;
+  min-height: 100vh;
+}
+
+.site-header { padding: 40px 20px 8px; text-align: center; }
+.site-header h1 { margin: 0; font-size: 26px; letter-spacing: 0.02em; }
+.site-header .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+
+.song-header { text-align: left; max-width: 720px; margin: 0 auto; padding-bottom: 4px; }
+.song-header .back {
+  display: inline-block; color: var(--accent); text-decoration: none;
+  font-size: 14px; margin-bottom: 6px;
+}
+.song-header h1 { font-size: 24px; }
+.song-header .subtitle { margin-top: 2px; }
+
+.container { max-width: 720px; margin: 0 auto; padding: 16px 20px 80px; }
+
+/* 列表页 */
+.song-list { display: flex; flex-direction: column; gap: 12px; }
+.song-card {
+  display: block; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px; text-decoration: none; color: var(--text);
+  box-shadow: var(--shadow); transition: transform .15s ease, border-color .15s ease;
+}
+.song-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.song-card-title { font-size: 18px; font-weight: 700; }
+.song-card-meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+.loading, .empty, .error { text-align: center; color: var(--muted); padding: 40px 0; }
+.error { color: #c0392b; }
+
+/* 歌词页 */
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 16px; margin-bottom: 24px; box-shadow: var(--shadow);
+}
+.toggle { font-size: 14px; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+
+.lyrics { display: flex; flex-direction: column; gap: 4px; }
+.lyric-line {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 16px; box-shadow: var(--shadow);
+}
+.lyric-line.spacer { background: transparent; border: none; box-shadow: none; padding: 6px; }
+.lyric-jp { font-size: 17px; }
+.lyric-cn { display: none; font-size: 14px; color: var(--muted); margin-top: 4px; }
+.show-cn .lyric-cn { display: block; }
+
+.word {
+  color: var(--accent); font-weight: 700; cursor: pointer;
+  border-bottom: 2px solid var(--accent-soft); position: relative;
+  transition: background .15s ease;
+}
+.word:hover { background: var(--accent-soft); border-radius: 4px; }
+
+/* 生词卡片 */
+.word-card {
+  position: fixed; z-index: 100; width: 300px; max-width: calc(100vw - 16px);
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow); padding: 16px 18px;
+}
+.word-card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.word-card-head .lemma { font-size: 22px; font-weight: 800; color: var(--text); }
+.word-card-head rt { font-size: 11px; color: var(--muted); }
+.word-card-pos {
+  font-size: 11px; font-weight: 600; color: var(--accent);
+  background: var(--accent-soft); padding: 2px 9px; border-radius: 999px;
+  white-space: nowrap;
+}
+.word-card-meaning { font-size: 15px; margin-top: 8px; }
+.word-card-example { margin-top: 12px; }
+.example-label { font-size: 12px; color: var(--muted); letter-spacing: .05em; }
+.example-line { font-size: 15px; margin-top: 4px; padding: 10px 12px; background: var(--accent-soft); border-radius: 10px; }
+.example-line mark { background: var(--mark); color: inherit; padding: 0 2px; border-radius: 3px; }
