@@ -10,6 +10,8 @@
   --mark: #ffe9a8;
   --shadow: 0 8px 30px rgba(80, 40, 70, 0.12);
   --radius: 16px;
+  --font-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --font-jp: "Yu Gothic", "Meiryo", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -19,10 +21,15 @@ html, body { margin: 0; padding: 0; }
 body {
   background: linear-gradient(160deg, #fff3f7 0%, #f6f0ff 100%);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN",
-    "Yu Gothic", "Noto Sans JP", "Meiryo", "Microsoft YaHei", sans-serif;
+  font-family: var(--font-cn);
   line-height: 1.9;
   min-height: 100vh;
+}
+
+/* 日文文本用日文字体，避免中日文字形混用导致粗细不一 */
+.lyric-jp, .word, .word-card-head .lemma, .example-line,
+.quiz-example, .quiz-input, .song-card-title, .song-card-meta {
+  font-family: var(--font-jp);
 }
 
 .site-header { padding: 40px 20px 8px; text-align: center; }
@@ -98,3 +105,57 @@ body {
 .example-label { font-size: 12px; color: var(--muted); letter-spacing: .05em; }
 .example-line { font-size: 15px; margin-top: 4px; padding: 10px 12px; background: var(--accent-soft); border-radius: 10px; }
 .example-line mark { background: var(--mark); color: inherit; padding: 0 2px; border-radius: 3px; }
+
+/* 首页「背单词」入口 */
+.quiz-entry {
+  display: inline-block; margin-top: 18px;
+  background: var(--accent); color: #fff; font-weight: 700;
+  padding: 10px 24px; border-radius: 999px; text-decoration: none;
+  box-shadow: var(--shadow); transition: transform .15s ease;
+}
+.quiz-entry:hover { transform: translateY(-2px); }
+
+/* 背单词页 */
+.quiz-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px 24px; box-shadow: var(--shadow);
+  text-align: center;
+}
+.quiz-pos { margin-bottom: 12px; }
+.quiz-meaning { font-size: 26px; font-weight: 800; margin-bottom: 20px; }
+.quiz-example { font-size: 16px; color: var(--muted); line-height: 1.9; margin-bottom: 6px; }
+.quiz-blank {
+  display: inline-block; min-width: 3em;
+  color: var(--accent); font-weight: 700;
+  background: var(--accent-soft); border-radius: 6px; padding: 0 6px;
+}
+.quiz-hint { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+.quiz-form { display: flex; gap: 8px; margin-bottom: 10px; }
+.quiz-input {
+  flex: 1; font-size: 18px; padding: 10px 14px;
+  border: 1px solid var(--border); border-radius: 10px;
+  outline: none; font-family: inherit; background: #fff;
+}
+.quiz-input:focus { border-color: var(--accent); }
+.btn {
+  display: inline-block; border: 1px solid var(--border); background: var(--card);
+  color: var(--text); font-size: 15px; padding: 10px 18px; border-radius: 10px;
+  cursor: pointer; text-decoration: none; font-family: inherit;
+}
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.btn-primary:hover { filter: brightness(0.94); }
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-ghost:hover { color: var(--accent); }
+.quiz-feedback { margin-top: 16px; font-size: 16px; min-height: 1.5em; }
+.correct { color: #16a34a; font-weight: 700; }
+.wrong { color: #dc2626; font-weight: 700; }
+.quiz-answer {
+  background: var(--accent-soft); border-radius: 12px; padding: 14px 16px;
+  text-align: left; font-size: 16px; line-height: 2;
+}
+.quiz-answer b { color: var(--accent); }
+.quiz-next { text-align: right; margin-top: 12px; }
+.quiz-done { text-align: center; padding: 40px 0; }
+.quiz-done-emoji { font-size: 52px; }
+.quiz-done-title { font-size: 24px; font-weight: 800; margin: 12px 0 8px; }
+.quiz-done p { color: var(--muted); }
