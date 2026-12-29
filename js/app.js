@@ -1,7 +1,7 @@
 // 共享工具：加载 JSON、歌词分词、例句高亮、生词卡片
 
 async function fetchJSON(url) {
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`${url} (HTTP ${res.status})`);
   return res.json();
 }
