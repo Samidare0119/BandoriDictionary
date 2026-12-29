@@ -13,6 +13,20 @@
     <p class="subtitle">看词性 · 释义 · 例句，写出日语</p>
   </header>
   <main class="container">
+    <section class="song-picker" id="song-picker" hidden>
+      <div class="song-picker-head">
+        <div class="song-picker-title">
+          <span>词表范围</span>
+          <span class="song-picker-summary" id="picker-summary"></span>
+        </div>
+        <div class="song-picker-actions">
+          <button type="button" class="picker-action" id="picker-all">全选</button>
+          <button type="button" class="picker-action" id="picker-clear">清空</button>
+          <button type="button" class="picker-action" id="picker-toggle" aria-expanded="true">收起</button>
+        </div>
+      </div>
+      <div class="song-picker-list" id="picker-list"></div>
+    </section>
     <div class="toolbar">
       <label class="toggle"><input type="checkbox" id="toggle-shuffle"> 乱序</label>
       <p class="hint" id="quiz-progress"></p>

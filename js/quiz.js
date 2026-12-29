@@ -68,33 +68,98 @@ function checkAnswer(input, word) {
   const quizEl = document.getElementById('quiz');
   const progressEl = document.getElementById('quiz-progress');
   const shuffleEl = document.getElementById('toggle-shuffle');
+  const pickerEl = document.getElementById('song-picker');
+  const pickerListEl = document.getElementById('picker-list');
+  const pickerSummaryEl = document.getElementById('picker-summary');
+  const pickerAllBtn = document.getElementById('picker-all');
+  const pickerClearBtn = document.getElementById('picker-clear');
+  const pickerToggleBtn = document.getElementById('picker-toggle');
 
-  let items = [];
+  let loadedSongs = [];
   try {
     const index = await fetchJSON('data/songs.json');
-    const seen = new Set();
     for (const s of index.songs || []) {
       const song = await fetchJSON('data/songs/' + encodeURIComponent(s.id) + '.json');
+      const seenInSong = new Set();
+      const words = [];
       for (const w of song.words || []) {
-        if (seen.has(w.lemma)) continue;
-        seen.add(w.lemma);
-        items.push({
+        if (seenInSong.has(w.lemma)) continue;
+        seenInSong.add(w.lemma);
+        words.push({
           lemma: w.lemma, reading: w.reading, pos: w.pos, meaning: w.meaning,
           surface: w.surface, lineText: (song.lines || [])[w.line] || '', song: song.title
         });
       }
+      loadedSongs.push({
+        id: s.id,
+        title: song.title || s.title,
+        band: song.band || s.band || '',
+        cover: s.cover || '',
+        words
+      });
     }
   } catch (err) {
     quizEl.innerHTML = '<p class="error">加载失败：' + escapeHtml(err.message) + '</p>';
     return;
   }
-  if (!items.length) {
+
+  const songsWithWords = loadedSongs.filter(s => s.words.length > 0);
+  if (!songsWithWords.length) {
     quizEl.innerHTML = '<p class="empty">还没有生词，先去歌词里标注吧。</p>';
     return;
   }
 
+  // 支持通过 ?songs=id1,id2 指定初始勾选；否则默认勾选所有含生词的歌曲
+  const urlSongs = (new URLSearchParams(location.search).get('songs') || '')
+    .split(',').map(s => s.trim()).filter(Boolean);
+  const validIds = new Set(songsWithWords.map(s => s.id));
+  const initialIds = urlSongs.filter(id => validIds.has(id));
+  const selectedIds = new Set(initialIds.length ? initialIds : songsWithWords.map(s => s.id));
+
+  let items = [];
   let order = [];
   let pos = 0;
+  let nextTimer = null;
+
+  function buildItems() {
+    const seen = new Set();
+    const list = [];
+    for (const s of loadedSongs) {
+      if (!selectedIds.has(s.id)) continue;
+      for (const w of s.words) {
+        if (seen.has(w.lemma)) continue;
+        seen.add(w.lemma);
+        list.push(w);
+      }
+    }
+    return list;
+  }
+
+  function renderPicker() {
+    pickerEl.hidden = false;
+    pickerSummaryEl.textContent =
+      `已选 ${selectedIds.size} / ${songsWithWords.length} 首 · 共 ${items.length} 词`;
+    pickerAllBtn.disabled = selectedIds.size === songsWithWords.length;
+    pickerClearBtn.disabled = selectedIds.size === 0;
+
+    pickerListEl.innerHTML = loadedSongs.map(s => {
+      const hasWords = s.words.length > 0;
+      const active = selectedIds.has(s.id);
+      const coverHtml = s.cover
+        ? `<img class="song-chip-cover" src="${escapeHtml(s.cover)}" alt="">`
+        : `<span class="song-chip-ph">${escapeHtml((s.title || '?')[0])}</span>`;
+      return `
+        <button type="button"
+          class="song-chip${active ? ' is-selected' : ''}${hasWords ? '' : ' is-disabled'}"
+          data-id="${escapeHtml(s.id)}"
+          aria-pressed="${active ? 'true' : 'false'}"
+          ${hasWords ? '' : 'disabled'}>
+          ${coverHtml}
+          <span class="song-chip-title">${escapeHtml(s.title)}</span>
+          <span class="song-chip-count">${s.words.length}词</span>
+        </button>`;
+    }).join('');
+  }
 
   function buildOrder() {
     const arr = items.map((_, i) => i);
@@ -106,7 +171,15 @@ function checkAnswer(input, word) {
     }
     return arr;
   }
-  function restart() { order = buildOrder(); pos = 0; render(); }
+
+  function restart(opts = {}) {
+    if (nextTimer) { clearTimeout(nextTimer); nextTimer = null; }
+    items = buildItems();
+    order = buildOrder();
+    pos = 0;
+    renderPicker();
+    render(opts);
+  }
 
   function blankedExample(lineText, surface) {
     const idx = lineText.indexOf(surface);
@@ -116,17 +189,26 @@ function checkAnswer(input, word) {
       escapeHtml(lineText.slice(idx + surface.length));
   }
 
-  function render() {
+  function render(opts = {}) {
+    const shouldFocus = opts.focus !== false;
+    if (!items.length) {
+      progressEl.textContent = '未选择歌曲';
+      quizEl.innerHTML = `
+        <div class="quiz-card">
+          <p class="empty">请先在上方选择至少一首歌作为本次词表。</p>
+        </div>`;
+      return;
+    }
     if (pos >= order.length) {
       progressEl.textContent = '本轮完成';
       quizEl.innerHTML = `
         <div class="quiz-done">
           <div class="quiz-done-emoji">🎉</div>
           <div class="quiz-done-title">本轮完成！</div>
-          <p>共 ${items.length} 个词。可再来一轮或切换顺序。</p>
+          <p>已完成所选 ${selectedIds.size} 首歌的 ${items.length} 个词。可再来一轮或调整上方词表。</p>
           <button class="btn btn-primary" id="quiz-restart">再来一轮</button>
         </div>`;
-      document.getElementById('quiz-restart').onclick = restart;
+      document.getElementById('quiz-restart').onclick = () => restart({ focus: true });
       return;
     }
     const w = items[order[pos]];
@@ -150,7 +232,7 @@ function checkAnswer(input, word) {
     const form = document.getElementById('quiz-form');
     const revealBtn = document.getElementById('quiz-reveal');
     const feedback = document.getElementById('quiz-feedback');
-    input.focus();
+    if (shouldFocus) input.focus();
 
     form.onsubmit = (e) => {
       e.preventDefault();
@@ -158,7 +240,7 @@ function checkAnswer(input, word) {
         feedback.innerHTML = '<span class="correct">✓ 正确！</span>';
         form.style.display = 'none';
         revealBtn.style.display = 'none';
-        setTimeout(() => { pos++; render(); }, 700);
+        nextTimer = setTimeout(() => { nextTimer = null; pos++; render({ focus: true }); }, 700);
       } else {
         feedback.innerHTML = '<span class="wrong">✗ 不对，再试试</span>';
         input.select();
@@ -175,10 +257,36 @@ function checkAnswer(input, word) {
         <div class="quiz-next"><button class="btn btn-primary" id="quiz-next">下一个 →</button></div>`;
       form.style.display = 'none';
       revealBtn.style.display = 'none';
-      document.getElementById('quiz-next').onclick = () => { pos++; render(); };
+      document.getElementById('quiz-next').onclick = () => { pos++; render({ focus: true }); };
     };
   }
 
-  shuffleEl.onchange = restart;
-  restart();
+  pickerListEl.addEventListener('click', (e) => {
+    const chip = e.target.closest('.song-chip');
+    if (!chip || chip.disabled) return;
+    const id = chip.dataset.id;
+    if (selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
+    restart({ focus: false });
+  });
+
+  pickerAllBtn.onclick = () => {
+    songsWithWords.forEach(s => selectedIds.add(s.id));
+    restart({ focus: false });
+  };
+
+  pickerClearBtn.onclick = () => {
+    selectedIds.clear();
+    restart({ focus: false });
+  };
+
+  pickerToggleBtn.onclick = () => {
+    const collapsed = pickerListEl.hidden;
+    pickerListEl.hidden = !collapsed;
+    pickerToggleBtn.textContent = collapsed ? '收起' : '展开';
+    pickerToggleBtn.setAttribute('aria-expanded', String(collapsed));
+  };
+
+  shuffleEl.onchange = () => restart({ focus: true });
+  restart({ focus: true });
 })();

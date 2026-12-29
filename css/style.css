@@ -31,7 +31,7 @@ body {
 
 /* 日文文本用日文字体，避免中日文字形混用导致粗细不一 */
 .lyric-jp, .word, .word-card-head .lemma, .example-line,
-.quiz-example, .quiz-input, .song-card-title, .song-card-reading {
+.quiz-example, .quiz-input, .song-card-title, .song-card-reading, .song-chip-title {
   font-family: var(--font-jp);
 }
 
@@ -148,6 +148,57 @@ body {
 .quiz-entry:hover { transform: translateY(-2px); }
 
 /* 背单词页 */
+.song-picker {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 16px; margin-bottom: 12px; box-shadow: var(--shadow);
+}
+.song-picker-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.song-picker-title {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  font-size: 14px; font-weight: 700;
+}
+.song-picker-summary { font-size: 13px; font-weight: 400; color: var(--muted); }
+.song-picker-actions { display: flex; align-items: center; gap: 10px; }
+.picker-action {
+  background: none; border: none; padding: 2px 4px; font-family: inherit;
+  font-size: 13px; color: var(--muted); cursor: pointer;
+}
+.picker-action:hover:not(:disabled) { color: var(--accent); }
+.picker-action:disabled { opacity: 0.4; cursor: default; }
+.song-picker-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.song-picker-list[hidden] { display: none; }
+.song-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 11px 5px 5px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--card); color: var(--muted); font-family: inherit; font-size: 13px;
+  cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.song-chip:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+.song-chip.is-selected {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.song-chip.is-selected:hover:not(:disabled) { color: #fff; filter: brightness(0.92); }
+.song-chip.is-disabled { opacity: 0.45; cursor: not-allowed; }
+.song-chip-cover, .song-chip-ph {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+}
+.song-chip-cover { object-fit: cover; background: var(--accent-soft); }
+.song-chip-ph {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--muted); font-size: 12px; font-weight: 700;
+}
+.song-chip-title { font-weight: 600; line-height: 1.2; }
+.song-chip-count {
+  font-size: 11px; padding: 1px 6px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--muted); line-height: 1.4;
+}
+.song-chip.is-selected .song-chip-count {
+  background: rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.92);
+}
+
 .quiz-card {
   background: var(--card); border: 1px solid var(--border);
   border-radius: 16px; padding: 28px 24px; box-shadow: var(--shadow);
