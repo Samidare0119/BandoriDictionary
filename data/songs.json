@@ -27,6 +27,19 @@
         "soft": "#FDF0F4",
         "mark": "#FADCE6"
       }
+    },
+    {
+      "id": "chikai-no-wingbeat",
+      "title": "誓いのWingbeat",
+      "band": "Morfonica",
+      "reading": "ちかいのウィングビート",
+      "cover": "assets/covers/chikai-no-wingbeat.jpg",
+      "highlight": {
+        "color": "#0E7490",
+        "underline": "#7AD4E6",
+        "soft": "#E9F8FB",
+        "mark": "#CCEFF7"
+      }
     }
   ]
 }
