@@ -141,6 +141,8 @@
     { "line": 5, "surface": "散る", "lemma": "散る", "reading": "ちる", "pos": "動詞・自動", "meaning": "凋零；飘散；四散" },
     { "line": 6, "surface": "扉", "lemma": "扉", "reading": "とびら", "pos": "名詞", "meaning": "门；门扉" },
     { "line": 6, "surface": "非情", "lemma": "非情", "reading": "ひじょう", "pos": "名詞", "meaning": "无情；冷酷无情" },
-    { "line": 6, "surface": "降りしきる", "lemma": "降り頻る", "reading": "ふりしきる", "pos": "動詞・自動", "meaning": "（雨、雪等）下个不停；纷纷落下" }
+    { "line": 6, "surface": "降りしきる", "lemma": "降り頻る", "reading": "ふりしきる", "pos": "動詞・自動", "meaning": "（雨、雪等）下个不停；纷纷落下" },
+    { "line": 12, "surface": "厳しい", "lemma": "厳しい", "reading": "きびしい", "pos": "い形", "meaning": "严峻的；艰难的；严格的" },
+    { "line": 13, "surface": "力", "lemma": "力", "reading": "ちから", "pos": "名詞", "meaning": "力量；力气" }
   ]
 }
