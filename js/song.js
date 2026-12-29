@@ -23,7 +23,7 @@
   titleEl.textContent = song.title;
   metaEl.textContent = [song.band, song.reading].filter(Boolean).join(' · ');
 
-  // 用专辑封面作为虚化背景，并应用歌曲专属生词高亮色（不阻塞歌词渲染）
+  // 用专辑封面作为虚化背景，并按封面图片应用生词高亮主题色（不阻塞歌词渲染）
   fetchJSON('data/songs.json').then(idx => {
     const meta = (idx.songs || []).find(s => s.id === id);
     if (!meta) return;
@@ -31,12 +31,13 @@
       const coverBgImg = document.getElementById('cover-bg-img');
       if (coverBgImg) coverBgImg.style.backgroundImage = `url("${meta.cover}")`;
     }
-    if (meta.highlight) {
+    const highlight = resolveSongHighlight(meta, idx.covers);
+    if (highlight) {
       const root = document.documentElement.style;
-      if (meta.highlight.color) root.setProperty('--word-color', meta.highlight.color);
-      if (meta.highlight.underline) root.setProperty('--word-underline', meta.highlight.underline);
-      if (meta.highlight.soft) root.setProperty('--word-soft', meta.highlight.soft);
-      if (meta.highlight.mark) root.setProperty('--mark', meta.highlight.mark);
+      if (highlight.color) root.setProperty('--word-color', highlight.color);
+      if (highlight.underline) root.setProperty('--word-underline', highlight.underline);
+      if (highlight.soft) root.setProperty('--word-soft', highlight.soft);
+      if (highlight.mark) root.setProperty('--mark', highlight.mark);
     }
   }).catch(() => {});
 

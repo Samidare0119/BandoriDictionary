@@ -1,12 +1,8 @@
 {
-  "songs": [
-    {
-      "id": "ishizue-no-hanakanmuri",
-      "title": "礎の花冠",
-      "band": "Roselia",
-      "reading": "いしずえのはなかんむり",
-      "cover": "assets/covers/ishizue-no-hanakanmuri.jpg",
-      "excerpt": "愛しさを礎に何度でも足を踏み出そう",
+  "covers": {
+    "assets/covers/ishizue-no-hanakanmuri.jpg": {
+      "album": "礎の花冠",
+      "albumId": 253946198,
       "highlight": {
         "color": "#2B50A1",
         "underline": "#93B7EC",
@@ -14,13 +10,9 @@
         "mark": "#D6E7FB"
       }
     },
-    {
-      "id": "tarinai",
-      "title": "TARINAI",
-      "band": "Poppin'Party",
-      "reading": "たりない",
-      "cover": "assets/covers/tarinai.jpg",
-      "excerpt": "キミがわたしここに 連れてきたんでしょ？",
+    "assets/covers/tarinai.jpg": {
+      "album": "TARINAI/トレモロアイズ",
+      "albumId": 198683215,
       "highlight": {
         "color": "#C23E68",
         "underline": "#F3A8BF",
@@ -28,18 +20,40 @@
         "mark": "#FADCE6"
       }
     },
-    {
-      "id": "chikai-no-wingbeat",
-      "title": "誓いのWingbeat",
-      "band": "Morfonica",
-      "reading": "ちかいのウィングビート",
-      "cover": "assets/covers/chikai-no-wingbeat.jpg",
+    "assets/covers/chikai-no-wingbeat.jpg": {
+      "album": "QUINTET",
+      "albumId": 162126331,
       "highlight": {
         "color": "#0E7490",
         "underline": "#7AD4E6",
         "soft": "#E9F8FB",
         "mark": "#CCEFF7"
       }
+    }
+  },
+  "songs": [
+    {
+      "id": "ishizue-no-hanakanmuri",
+      "title": "礎の花冠",
+      "band": "Roselia",
+      "reading": "いしずえのはなかんむり",
+      "cover": "assets/covers/ishizue-no-hanakanmuri.jpg",
+      "excerpt": "愛しさを礎に何度でも足を踏み出そう"
+    },
+    {
+      "id": "tarinai",
+      "title": "TARINAI",
+      "band": "Poppin'Party",
+      "reading": "たりない",
+      "cover": "assets/covers/tarinai.jpg",
+      "excerpt": "キミがわたしここに 連れてきたんでしょ？"
+    },
+    {
+      "id": "chikai-no-wingbeat",
+      "title": "誓いのWingbeat",
+      "band": "Morfonica",
+      "reading": "ちかいのウィングビート",
+      "cover": "assets/covers/chikai-no-wingbeat.jpg"
     }
   ]
 }

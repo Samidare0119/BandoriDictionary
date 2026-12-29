@@ -364,12 +364,12 @@ function formatSongJson(song) {
   return '{\n' + fields.join(',\n') + '\n}\n';
 }
 
-async function downloadCover(picUrl, slug) {
+async function downloadCover(picUrl, slug, targetRelPath = null) {
   if (!picUrl) return null;
   fs.mkdirSync(COVERS_DIR, { recursive: true });
   const extMatch = picUrl.match(/\.(jpg|jpeg|png|webp)(?:\?|$)/i);
   const ext = extMatch ? extMatch[1].toLowerCase() : 'jpg';
-  const relPath = `assets/covers/${slug}.${ext}`;
+  const relPath = targetRelPath || `assets/covers/${slug}.${ext}`;
   const absPath = path.join(ROOT, relPath);
   const res = await fetch(picUrl, { headers: NETEASE_HEADERS });
   if (!res.ok) throw new Error(`下载封面失败: HTTP ${res.status}`);
@@ -378,10 +378,30 @@ async function downloadCover(picUrl, slug) {
   return relPath;
 }
 
-function updateSongsIndex(entry) {
+function findReusableCover(coversMap, albumId) {
+  if (!albumId || !coversMap) return null;
+  for (const [relPath, info] of Object.entries(coversMap)) {
+    if (info && Number(info.albumId) === Number(albumId) && fs.existsSync(path.join(ROOT, relPath))) {
+      return relPath;
+    }
+  }
+  return null;
+}
+
+function updateSongsIndex(entry, coverMeta = null) {
   const idx = fs.existsSync(SONGS_INDEX_PATH)
     ? JSON.parse(fs.readFileSync(SONGS_INDEX_PATH, 'utf8'))
-    : { songs: [] };
+    : { covers: {}, songs: [] };
+  const covers = { ...(idx.covers || {}) };
+  if (coverMeta && coverMeta.path) {
+    const prevCover = covers[coverMeta.path] || {};
+    covers[coverMeta.path] = {
+      ...prevCover,
+      ...(coverMeta.album ? { album: coverMeta.album } : {}),
+      ...(coverMeta.albumId ? { albumId: coverMeta.albumId } : {}),
+    };
+  }
+
   const songs = idx.songs || [];
   const existingIdx = songs.findIndex(s => s.id === entry.id);
   if (existingIdx >= 0) {
@@ -403,7 +423,7 @@ function updateSongsIndex(entry) {
     if (entry.cover) next.cover = entry.cover;
     songs.push(next);
   }
-  fs.writeFileSync(SONGS_INDEX_PATH, JSON.stringify({ songs }, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(SONGS_INDEX_PATH, JSON.stringify({ covers, songs }, null, 2) + '\n', 'utf8');
 }
 
 async function syncSong({ neteaseId, slug, band, reading, title, gap, forceCover }) {
@@ -434,19 +454,25 @@ async function syncSong({ neteaseId, slug, band, reading, title, gap, forceCover
   fs.mkdirSync(SONGS_DIR, { recursive: true });
   fs.writeFileSync(songPath, formatSongJson(songData), 'utf8');
 
-  // 封面：按“最小覆盖原则”从网易云下载（未存在或显式传 --cover 时下载）
+  // 封面：按“最小覆盖原则”匹配专辑；若同专辑封面已存在则直接复用（同时继承绑定的主题色）
   let coverRel = null;
   const idxData = fs.existsSync(SONGS_INDEX_PATH)
     ? JSON.parse(fs.readFileSync(SONGS_INDEX_PATH, 'utf8'))
-    : { songs: [] };
+    : { covers: {}, songs: [] };
   const idxEntry = (idxData.songs || []).find(s => s.id === slug);
   const hasLocalCover = idxEntry && idxEntry.cover && fs.existsSync(path.join(ROOT, idxEntry.cover));
   const coverAlbum = coverRelease.album || {};
+  const reusableCover = findReusableCover(idxData.covers, coverAlbum.id);
 
-  if ((forceCover || !hasLocalCover) && coverAlbum.picUrl) {
-    coverRel = await downloadCover(coverAlbum.picUrl, slug);
+  if (reusableCover && !forceCover) {
+    coverRel = reusableCover;
+    console.log(`复用已有专辑封面: ${coverRel}（《${coverAlbum.name || '未知专辑'}》，共享绑定主题色）`);
+  } else if ((forceCover || !hasLocalCover) && coverAlbum.picUrl) {
+    coverRel = await downloadCover(coverAlbum.picUrl, slug, reusableCover);
     const albumDesc = `${coverAlbum.name || '未知专辑'}，${coverAlbum.type || '未知类型'}，共 ${coverAlbum.size || '?'} 首`;
     console.log(`已下载封面: ${coverRel}（最小覆盖 → 《${albumDesc}》）`);
+  } else if (hasLocalCover) {
+    coverRel = idxEntry.cover;
   }
 
   updateSongsIndex({
@@ -455,7 +481,11 @@ async function syncSong({ neteaseId, slug, band, reading, title, gap, forceCover
     band: songData.band,
     reading: songData.reading,
     cover: coverRel,
-  });
+  }, coverRel ? {
+    path: coverRel,
+    album: coverAlbum.name || '',
+    albumId: coverAlbum.id || 0,
+  } : null);
 
   const translatedCount = translations.filter(Boolean).length;
   const lyricCount = lines.filter(l => l.trim() !== '').length;

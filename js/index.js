@@ -71,8 +71,10 @@
   }
 
   let enriched = [];
+  let covers = {};
   try {
     const data = await fetchJSON('data/songs.json');
+    covers = data.covers || {};
     const songs = data.songs || [];
     if (!songs.length) {
       listEl.innerHTML = '<p class="empty">还没有歌曲，去 data/songs/ 下添加吧。</p>';
@@ -87,6 +89,7 @@
       const lemmas = new Set(((detail && detail.words) || []).map(w => w.lemma));
       return {
         ...s,
+        highlight: resolveSongHighlight(s, covers),
         wordCount: lemmas.size,
         lemmas,
         excerpt: pickExcerpt(s, detail),

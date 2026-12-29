@@ -12,6 +12,12 @@ function escapeHtml(s) {
   }[c]));
 }
 
+// 按专辑封面路径解析生词高亮主题色（允许单曲字段 highlight 作为可选覆写）
+function resolveSongHighlight(song, covers) {
+  const coverEntry = song && song.cover && covers && covers[song.cover];
+  return (song && song.highlight) || (coverEntry && coverEntry.highlight) || null;
+}
+
 // 把一行歌词按标注的生词切成片段。
 // 返回 [{ text } | { surface, lemma, reading, meaning, word:true, lineText }]
 function tokenizeLine(line, words) {
