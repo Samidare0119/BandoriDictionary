@@ -6,6 +6,13 @@
       "band": "Roselia",
       "reading": "いしずえのはなかんむり",
       "cover": "assets/covers/ishizue-no-hanakanmuri.jpg"
+    },
+    {
+      "id": "tarinai",
+      "title": "TARINAI",
+      "band": "Poppin'Party",
+      "reading": "たりない",
+      "cover": "assets/covers/tarinai.jpg"
     }
   ]
 }

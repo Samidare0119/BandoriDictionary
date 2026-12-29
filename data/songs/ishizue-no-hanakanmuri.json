@@ -3,6 +3,7 @@
   "title": "礎の花冠",
   "band": "Roselia",
   "reading": "いしずえのはなかんむり",
+  "neteaseId": 2646952059,
   "lines": [
     "眩しいな　こんなにも",
     "あの日から変わらないまま",
@@ -32,12 +33,11 @@
     "約束の景色と共に　もう一度誓う",
     "ずっと傍にいると　小指を交わして",
     "ever ever after",
-    "",
     "Embrace music forever",
     "顔を上げて前を向いて　歩き続けて行くよ",
     "悔しくたって　落ち込んだって",
     "どうしようもないほどに",
-    "（幸せなんだこの居場所が　隣には貴方が）",
+    "(幸せなんだこの居場所が　隣には貴方が）",
     "（頂へとすべてを賭け　覚悟で私達は行く）"
   ],
   "translations": [
@@ -68,7 +68,6 @@
     "今后的日子里 请让我与你并肩歌唱",
     "在这约定的景色中 再次许下誓言",
     "永远陪伴彼此 勾指起誓",
-    "",
     "",
     "演奏这音乐直至永远",
     "抬起头望向前方 我会继续前行",
@@ -126,14 +125,14 @@
     { "line": 22, "surface": "愛しさ", "lemma": "愛しい", "reading": "いとしい", "pos": "い形", "meaning": "可爱的；惹人怜爱的" },
     { "line": 22, "surface": "礎", "lemma": "礎", "reading": "いしずえ", "pos": "名詞", "meaning": "基石；基础" },
     { "line": 23, "surface": "踏み出そう", "lemma": "踏み出す", "reading": "ふみだす", "pos": "動詞・他動", "meaning": "迈出（脚步）" },
-    { "line": 30, "surface": "向いて", "lemma": "向く", "reading": "むく", "pos": "動詞・自動", "meaning": "朝向；面向" },
-    { "line": 30, "surface": "歩き続けて", "lemma": "歩き続ける", "reading": "あるきつづける", "pos": "動詞・自動", "meaning": "继续走；不断前行" },
-    { "line": 31, "surface": "悔しく", "lemma": "悔しい", "reading": "くやしい", "pos": "い形", "meaning": "不甘心；懊悔" },
-    { "line": 31, "surface": "落ち込んだ", "lemma": "落ち込む", "reading": "おちこむ", "pos": "動詞・自動", "meaning": "失落；消沉" },
-    { "line": 33, "surface": "幸せ", "lemma": "幸せ", "reading": "しあわせ", "pos": "な形", "meaning": "幸福；幸福的感觉" },
-    { "line": 33, "surface": "居場所", "lemma": "居場所", "reading": "いばしょ", "pos": "名詞", "meaning": "容身之处；归属之地" },
-    { "line": 34, "surface": "頂", "lemma": "頂き", "reading": "いただき", "pos": "名詞", "meaning": "顶点；顶峰" },
-    { "line": 34, "surface": "賭け", "lemma": "賭ける", "reading": "かける", "pos": "動詞・他動", "meaning": "赌上；押上（一切）" },
-    { "line": 34, "surface": "覚悟", "lemma": "覚悟", "reading": "かくご", "pos": "名詞", "meaning": "觉悟；决心" }
+    { "line": 29, "surface": "向いて", "lemma": "向く", "reading": "むく", "pos": "動詞・自動", "meaning": "朝向；面向" },
+    { "line": 29, "surface": "歩き続けて", "lemma": "歩き続ける", "reading": "あるきつづける", "pos": "動詞・自動", "meaning": "继续走；不断前行" },
+    { "line": 30, "surface": "悔しく", "lemma": "悔しい", "reading": "くやしい", "pos": "い形", "meaning": "不甘心；懊悔" },
+    { "line": 30, "surface": "落ち込んだ", "lemma": "落ち込む", "reading": "おちこむ", "pos": "動詞・自動", "meaning": "失落；消沉" },
+    { "line": 32, "surface": "幸せ", "lemma": "幸せ", "reading": "しあわせ", "pos": "な形", "meaning": "幸福；幸福的感觉" },
+    { "line": 32, "surface": "居場所", "lemma": "居場所", "reading": "いばしょ", "pos": "名詞", "meaning": "容身之处；归属之地" },
+    { "line": 33, "surface": "頂", "lemma": "頂き", "reading": "いただき", "pos": "名詞", "meaning": "顶点；顶峰" },
+    { "line": 33, "surface": "賭け", "lemma": "賭ける", "reading": "かける", "pos": "動詞・他動", "meaning": "赌上；押上（一切）" },
+    { "line": 33, "surface": "覚悟", "lemma": "覚悟", "reading": "かくご", "pos": "名詞", "meaning": "觉悟；决心" }
   ]
 }
