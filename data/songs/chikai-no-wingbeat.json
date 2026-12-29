@@ -147,6 +147,10 @@
     { "line": 14, "surface": "織りなされて", "lemma": "織り成す", "reading": "おりなす", "pos": "動詞・他動", "meaning": "编织成；交织而成" },
     { "line": 14, "surface": "翼", "lemma": "翼", "reading": "つばさ", "pos": "名詞", "meaning": "翅膀；羽翼" },
     { "line": 15, "surface": "響かせて", "lemma": "響く", "reading": "ひびく", "pos": "動詞・自動", "meaning": "响起；回响；回荡" },
-    { "line": 16, "surface": "飛び立つ", "lemma": "飛び立つ", "reading": "とびたつ", "pos": "動詞・自動", "meaning": "起飞；展翅高飞；飞离" }
+    { "line": 16, "surface": "飛び立つ", "lemma": "飛び立つ", "reading": "とびたつ", "pos": "動詞・自動", "meaning": "起飞；展翅高飞；飞离" },
+    { "line": 17, "surface": "駆け上がれ", "lemma": "駆け上がる", "reading": "かけあがる", "pos": "動詞・自動", "meaning": "疾奔而上；飞奔上去" },
+    { "line": 19, "surface": "千切れ", "lemma": "千切れる", "reading": "ちぎれる", "pos": "動詞・自動", "meaning": "撕裂；扯断；支离破碎" },
+    { "line": 19, "surface": "想い", "lemma": "想う", "reading": "おもう", "pos": "動詞・他動", "meaning": "想念；思念；怀想" },
+    { "line": 19, "surface": "限り", "lemma": "限る", "reading": "かぎる", "pos": "動詞・他動", "meaning": "限制；限于；（连用形）尽头；限度" }
   ]
 }
