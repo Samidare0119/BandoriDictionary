@@ -4,16 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bandori 歌词日语课</title>
+  <meta name="description" content="用 BanG Dream! 的歌词学日语：歌词即课文，生词所在之句即例句。">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-  <header class="site-header">
-    <h1>Bandori 歌词日语课</h1>
-    <p class="subtitle">用 BanG Dream! 的歌词学日语 · 歌词即课文，词所在之句即例句</p>
-    <a class="quiz-entry" href="quiz.html">背单词</a>
+<body class="page-index">
+  <header class="index-header">
+    <div class="index-header-inner">
+      <div class="index-brand">
+        <h1>Bandori 歌词日语课</h1>
+        <p class="subtitle">用 BanG Dream! 的歌词学日语 · 歌词即课文，词所在之句即例句</p>
+      </div>
+      <a class="quiz-entry" href="quiz.html">背单词</a>
+    </div>
   </header>
-  <main class="container">
-    <section class="song-list" id="song-list">
+  <main class="container index-container">
+    <div class="index-bar" id="index-bar" hidden>
+      <div class="band-filters" id="band-filters" role="group" aria-label="按乐队筛选"></div>
+      <p class="index-stats" id="index-stats"></p>
+    </div>
+    <section class="song-grid" id="song-list">
       <p class="loading">加载中…</p>
     </section>
   </main>
