@@ -152,6 +152,8 @@
     { "line": 17, "surface": "駆け上がれ", "lemma": "駆け上がる", "reading": "かけあがる", "pos": "動詞・自動", "meaning": "疾奔而上；飞奔上去" },
     { "line": 19, "surface": "千切れ", "lemma": "千切れる", "reading": "ちぎれる", "pos": "動詞・自動", "meaning": "撕裂；扯断；支离破碎" },
     { "line": 19, "surface": "想い", "lemma": "想う", "reading": "おもう", "pos": "動詞・他動", "meaning": "想念；思念；怀想" },
-    { "line": 19, "surface": "限り", "lemma": "限る", "reading": "かぎる", "pos": "動詞・他動", "meaning": "限制；限于；（连用形）尽头；限度" }
+    { "line": 19, "surface": "限り", "lemma": "限る", "reading": "かぎる", "pos": "動詞・他動", "meaning": "限制；限于；（连用形）尽头；限度" },
+    { "line": 20, "surface": "強く", "lemma": "強い", "reading": "つよい", "pos": "い形", "meaning": "强烈的；坚强的；强有力的" },
+    { "line": 20, "surface": "はためかせて", "lemma": "はためく", "reading": "はためく", "pos": "動詞・自動", "meaning": "飘动；拍打；振翅作响" }
   ]
 }
