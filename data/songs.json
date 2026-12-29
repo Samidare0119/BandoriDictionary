@@ -5,14 +5,26 @@
       "title": "礎の花冠",
       "band": "Roselia",
       "reading": "いしずえのはなかんむり",
-      "cover": "assets/covers/ishizue-no-hanakanmuri.jpg"
+      "cover": "assets/covers/ishizue-no-hanakanmuri.jpg",
+      "highlight": {
+        "color": "#2B50A1",
+        "underline": "#93B7EC",
+        "soft": "#EDF4FD",
+        "mark": "#D6E7FB"
+      }
     },
     {
       "id": "tarinai",
       "title": "TARINAI",
       "band": "Poppin'Party",
       "reading": "たりない",
-      "cover": "assets/covers/tarinai.jpg"
+      "cover": "assets/covers/tarinai.jpg",
+      "highlight": {
+        "color": "#C23E68",
+        "underline": "#F3A8BF",
+        "soft": "#FDF0F4",
+        "mark": "#FADCE6"
+      }
     }
   ]
 }

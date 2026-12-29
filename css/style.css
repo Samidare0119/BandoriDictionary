@@ -8,6 +8,9 @@
   --accent-2: #6b7280;
   --border: #e6e6e6;
   --mark: #fff3c4;
+  --word-color: var(--accent);
+  --word-underline: var(--accent-soft);
+  --word-soft: var(--accent-soft);
   --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
   --radius: 16px;
   --font-cn: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
@@ -109,11 +112,11 @@ body {
 .show-cn .lyric-cn { display: block; }
 
 .word {
-  color: var(--accent); font-weight: 700; cursor: pointer;
-  border-bottom: 2px solid var(--accent-soft); position: relative;
+  color: var(--word-color); font-weight: 700; cursor: pointer;
+  border-bottom: 2px solid var(--word-underline); position: relative;
   transition: background .15s ease;
 }
-.word:hover { background: var(--accent-soft); border-radius: 4px; }
+.word:hover { background: var(--word-soft); border-radius: 4px; }
 
 /* 生词卡片 */
 .word-card {
@@ -125,14 +128,14 @@ body {
 .word-card-head .lemma { font-size: 22px; font-weight: 800; color: var(--text); }
 .word-card-head rt { font-size: 11px; color: var(--muted); }
 .word-card-pos {
-  font-size: 11px; font-weight: 600; color: var(--accent);
-  background: var(--accent-soft); padding: 2px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; color: var(--word-color);
+  background: var(--word-soft); padding: 2px 9px; border-radius: 999px;
   white-space: nowrap;
 }
 .word-card-meaning { font-size: 15px; margin-top: 8px; }
 .word-card-example { margin-top: 12px; }
 .example-label { font-size: 12px; color: var(--muted); letter-spacing: .05em; }
-.example-line { font-size: 15px; margin-top: 4px; padding: 10px 12px; background: var(--accent-soft); border-radius: 10px; }
+.example-line { font-size: 15px; margin-top: 4px; padding: 10px 12px; background: var(--word-soft); border-radius: 10px; }
 .example-line mark { background: var(--mark); color: inherit; padding: 0 2px; border-radius: 3px; }
 
 /* 首页「背单词」入口 */
