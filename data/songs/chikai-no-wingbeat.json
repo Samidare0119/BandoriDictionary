@@ -134,5 +134,13 @@
     "张开我们的翅膀（不要回头）",
     "继续展翅翱翔下去"
   ],
-  "words": []
+  "words": [
+    { "line": 4, "surface": "涙", "lemma": "涙", "reading": "なみだ", "pos": "名詞", "meaning": "眼泪；泪水" },
+    { "line": 4, "surface": "溶けて", "lemma": "溶ける", "reading": "とける", "pos": "動詞・自動", "meaning": "融化；消融；溶解" },
+    { "line": 5, "surface": "蕾", "lemma": "蕾", "reading": "つぼみ", "pos": "名詞", "meaning": "花蕾；花苞" },
+    { "line": 5, "surface": "散る", "lemma": "散る", "reading": "ちる", "pos": "動詞・自動", "meaning": "凋零；飘散；四散" },
+    { "line": 6, "surface": "扉", "lemma": "扉", "reading": "とびら", "pos": "名詞", "meaning": "门；门扉" },
+    { "line": 6, "surface": "非情", "lemma": "非情", "reading": "ひじょう", "pos": "名詞", "meaning": "无情；冷酷无情" },
+    { "line": 6, "surface": "降りしきる", "lemma": "降り頻る", "reading": "ふりしきる", "pos": "動詞・自動", "meaning": "（雨、雪等）下个不停；纷纷落下" }
+  ]
 }
