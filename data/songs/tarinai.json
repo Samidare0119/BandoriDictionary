@@ -144,6 +144,7 @@
     { "line": 5, "surface": "守って", "lemma": "守る", "reading": "まもる", "pos": "動詞・他動", "meaning": "守护；保护" },
     { "line": 6, "surface": "巡り合う", "lemma": "巡り合う", "reading": "めぐりあう", "pos": "動詞・自動", "meaning": "邂逅；偶然相遇" },
     { "line": 7, "surface": "ぬるい", "lemma": "ぬるい", "reading": "ぬるい", "pos": "い形", "meaning": "温吞的；不冷不热的；不够彻底的" },
+    { "line": 7, "surface": "打たれた", "lemma": "打つ", "reading": "うつ", "pos": "動詞・他動", "meaning": "拍打；击打；（雨等）打在…上" },
     { "line": 8, "surface": "湿った", "lemma": "湿る", "reading": "しめる", "pos": "動詞・自動", "meaning": "潮湿；变湿" },
     { "line": 8, "surface": "吹かれた", "lemma": "吹く", "reading": "ふく", "pos": "動詞・自動", "meaning": "吹；刮（风）" },
     { "line": 9, "surface": "不安", "lemma": "不安", "reading": "ふあん", "pos": "名詞", "meaning": "不安；担忧" },
