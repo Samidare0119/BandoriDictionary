@@ -8,8 +8,31 @@
   const HEX_RE = /^#[0-9a-fA-F]{3,8}$/;
   const safeHex = (v) => (typeof v === 'string' && HEX_RE.test(v.trim()) ? v.trim() : '');
 
+  function matchWordsInText(text, allWords) {
+    const seen = new Set();
+    const hits = [];
+    for (const w of allWords || []) {
+      if (!w.surface || seen.has(w.surface)) continue;
+      const idx = text.indexOf(w.surface);
+      if (idx === -1) continue;
+      seen.add(w.surface);
+      hits.push({ w, idx, len: w.surface.length });
+    }
+    hits.sort((a, b) => a.idx - b.idx || b.len - a.len);
+    const chosen = [];
+    let cursor = 0;
+    for (const h of hits) {
+      if (h.idx < cursor) continue;
+      chosen.push(h.w);
+      cursor = h.idx + h.len;
+    }
+    return chosen;
+  }
+
   function pickExcerpt(meta, detail) {
-    if (meta.excerpt) return { text: meta.excerpt, words: [] };
+    if (meta.excerpt) {
+      return { text: meta.excerpt, words: matchWordsInText(meta.excerpt, detail && detail.words) };
+    }
     const lines = (detail && detail.lines) || [];
     const wordsByLine = new Map();
     for (const w of (detail && detail.words) || []) {

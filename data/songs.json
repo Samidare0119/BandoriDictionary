@@ -6,6 +6,7 @@
       "band": "Roselia",
       "reading": "いしずえのはなかんむり",
       "cover": "assets/covers/ishizue-no-hanakanmuri.jpg",
+      "excerpt": "愛しさを礎に何度でも足を踏み出そう",
       "highlight": {
         "color": "#2B50A1",
         "underline": "#93B7EC",
@@ -19,6 +20,7 @@
       "band": "Poppin'Party",
       "reading": "たりない",
       "cover": "assets/covers/tarinai.jpg",
+      "excerpt": "キミがわたしここに 連れてきたんでしょ？",
       "highlight": {
         "color": "#C23E68",
         "underline": "#F3A8BF",
