@@ -143,6 +143,8 @@
     { "line": 6, "surface": "非情", "lemma": "非情", "reading": "ひじょう", "pos": "名詞", "meaning": "无情；冷酷无情" },
     { "line": 6, "surface": "降りしきる", "lemma": "降り頻る", "reading": "ふりしきる", "pos": "動詞・自動", "meaning": "（雨、雪等）下个不停；纷纷落下" },
     { "line": 12, "surface": "厳しい", "lemma": "厳しい", "reading": "きびしい", "pos": "い形", "meaning": "严峻的；艰难的；严格的" },
-    { "line": 13, "surface": "力", "lemma": "力", "reading": "ちから", "pos": "名詞", "meaning": "力量；力气" }
+    { "line": 13, "surface": "力", "lemma": "力", "reading": "ちから", "pos": "名詞", "meaning": "力量；力气" },
+    { "line": 14, "surface": "織りなされて", "lemma": "織り成す", "reading": "おりなす", "pos": "動詞・他動", "meaning": "编织成；交织而成" },
+    { "line": 14, "surface": "翼", "lemma": "翼", "reading": "つばさ", "pos": "名詞", "meaning": "翅膀；羽翼" }
   ]
 }
