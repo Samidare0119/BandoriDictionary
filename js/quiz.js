@@ -87,6 +87,7 @@ function checkAnswer(input, word) {
         seenInSong.add(w.lemma);
         words.push({
           lemma: w.lemma, reading: w.reading, pos: w.pos, meaning: w.meaning,
+          origin: w.origin || '',
           surface: w.surface, lineText: (song.lines || [])[w.line] || '', song: song.title
         });
       }
@@ -253,6 +254,7 @@ function checkAnswer(input, word) {
           <div>辞书形：<b>${escapeHtml(w.lemma)}</b></div>
           <div>假名：${escapeHtml(w.reading)}</div>
           <div>罗马音：${escapeHtml(toRomaji(w.reading))}</div>
+          ${w.origin ? `<div>词源：${escapeHtml(w.origin)}</div>` : ''}
         </div>
         <div class="quiz-next"><button class="btn btn-primary" id="quiz-next">下一个 →</button></div>`;
       form.style.display = 'none';

@@ -57,6 +57,7 @@ function showWordCard(word, anchorEl) {
       <ruby class="lemma">${escapeHtml(word.lemma)}<rt>${escapeHtml(word.reading)}</rt></ruby>
       ${word.pos ? `<span class="word-card-pos">${escapeHtml(word.pos)}</span>` : ''}
     </div>
+    ${word.origin ? `<div class="word-card-origin">词源：${escapeHtml(word.origin)}</div>` : ''}
     <div class="word-card-meaning">${escapeHtml(word.meaning)}</div>
     <div class="word-card-example">
       <div class="example-label">例句</div>
