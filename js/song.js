@@ -23,18 +23,12 @@
   titleEl.textContent = song.title;
   metaEl.textContent = [song.band, song.reading].filter(Boolean).join(' · ');
 
-  // 用专辑封面作为虚化背景 + 主题色（不阻塞歌词渲染）
+  // 用专辑封面作为虚化背景（不阻塞歌词渲染）
   fetchJSON('data/songs.json').then(idx => {
     const meta = (idx.songs || []).find(s => s.id === id);
     if (meta && meta.cover) {
       const coverBgImg = document.getElementById('cover-bg-img');
       if (coverBgImg) coverBgImg.style.backgroundImage = `url("${meta.cover}")`;
-      const img = new Image();
-      img.onload = () => {
-        const color = extractCoverColor(img);
-        if (color) applyCoverTheme(color);
-      };
-      img.src = meta.cover;
     }
   }).catch(() => {});
 
