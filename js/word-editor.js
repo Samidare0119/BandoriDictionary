@@ -275,27 +275,41 @@
     const numberedLines = (song.lines || []).map((l, i) => `${i}: ${l}`).join('\n');
     const existingList = (song.words || []).map(w => `${w.lemma}(line ${w.line}: ${w.surface})`).join('、');
 
-    return `你是 BandoriDictionary 的日语歌词生词标注助手。请严格按以下规则，把用户给出的词表标注到歌曲《${song.title}》（${song.band}）的歌词中，并只输出合法 JSON。
+    return `你是 BandoriDictionary 的日语歌词生词标注助手。请严格按以下规则解析用户输入，并只输出合法 JSON。
 
-## 核心规则
+## 输入模式（自动判断）
+用户输入可能是**整句/多句歌词**，也可能是**空格分隔的词表**（或二者混合）：
+- **当输入包含整句歌词或短语时（最重要！）**：必须对句子进行**全面逐词拆解**，把句中出现的**每一个实词**（名詞、動詞、い形、な形、副詞，包括常用基础实词如 現実、世界、心、声、今、中、何、必ず、どれだけ 等）全部提取并标注，**绝对不要只挑难词或漏掉基础词**！
+- **仅跳过以下纯语法/非日语成分**：
+  - 格助词/接续助词/终助词（は、が、を、に、で、へ、と、から、まで、より、の、も、や、て、ば、って、よ、ね、な 等）
+  - 助动词/词尾活用（た、だ、ない、ます、です、れる、られる、たい、そう、よう 等，这些应包含在对应动词/形容词的 surface 中或直接跳过）
+  - 标点符号、括号、纯英文歌词、纯拟声哼唱（如 La la la）
+- **示例**：若用户输入「嵐の中で紡がれた」（假设该句在歌词第 37 行）：
+  必须全面拆出：
+  1. \`嵐\`（surface: "嵐", lemma: "嵐", reading: "あらし", pos: "名詞"）
+  2. \`中\`（surface: "中", lemma: "中", reading: "なか", pos: "名詞"）
+  3. \`紡がれた\`（surface: "紡がれた", lemma: "紡ぐ", reading: "つむぐ", pos: "動詞・他動"）
+  不能漏掉「中」或「嵐」等任何实词！
+
+## 核心标注规则
 1. **词条字段**：
-   - line: 整数，0-based 行号（对应下方歌词行号），必须在 lines[line] 中首次出现该词的位置。
-   - surface: 字符串，必须与 lines[line] 中的实际写法逐字完全一致（包含变形、假名、全半角）。
+   - line: 整数，0-based 行号（对应下方歌词行号），必须在 lines[line] 中**首次出现**该词的位置（若用户粘贴的是第 N 行整句，但某词在更早的第 M 行已经出现过，优先标在首次出现的第 M 行；若该词已在「已有词条」中则跳过）。
+   - surface: 字符串，必须与 lines[line] 中的实际写法逐字完全一致（包含变形、假名、全半角）。同一行内所有词条的 surface 不能互相重叠或包含。
    - lemma: 辞书形（生词本按它去重）。
    - reading: lemma 的平假名读音。
    - pos: 只能是这六个之一：動詞・自動 / 動詞・他動 / 名詞 / い形 / な形 / 副詞。
    - meaning: 简洁中文释义（多个义项用中文分号；隔开）。
    - origin: 可选字段，仅片假名外来词必须填写「来源语言 源语言单词」（如 "英语 quintet"、"意大利语 vivace"），非外来词不要输出该字段；且 meaning 保持纯中文，不要剧透源词。
 2. **辞书形与词形还原**：
-   - 有动词词根的一律还原为原动词辞书形：活用变形/被动形/使役形（吹かれた→吹く、はためかせて→はためく）、动词连用形名词化（思い→思う、焦り→焦る、苦しみ→苦しむ）。
+   - 有动词词根的一律还原为原动词辞书形：活用变形/被动形/使役形（吹かれた→吹く、はためかせて→はためく、傷ついたって→傷つく）、动词连用形名词化（思い→思う、焦り→焦る、苦しみ→苦しむ）。
    - 「形容词+さ」还原为形容词（愛しさ→愛しい）。
-   - 复合动词尽量合并为单个复合动词（如 燃やし尽くす、降り積もる、立ち塞がる）。
-   - 所有サ変動詞一律按名詞存，不带「する」（如 感謝、覚悟、勝負、深呼吸）。
+   - 复合动词尽量合并为单个复合动词（如 燃やし尽くす、降り積もる、立ち塞がる、取り戻す）。
+   - 所有サ変動詞一律按名詞存，不带「する」（如 感謝、覚悟、勝負、深呼吸、証明、決意）。
 3. **汉字与假名写法（lemma）**：
    - 有汉字形式尽量写成日语标准汉字（たやす→絶やす、握りしめる→握り締める、付いてくる→付いて来る、立ちふさがる→立ち塞がる、降りしきる→降り頻る、噓→嘘）。
-   - 写成汉字容易与其他读音/词义混淆的保留假名（如 ぬるい、ほどける）。
-   - 拟声拟态词、纯假名副词保留假名（如 そっと、やがて、ギリギリ）。
-4. **重复词只标首次出现位置**。如果某个词已在「已有词条」中，则跳过，不要重复输出。
+   - 写成汉字容易与其他读音/词义混淆的保留假名（如 ぬるい、ほどける、かけがえのない）。
+   - 拟声拟态词、纯假名副词保留假名（如 そっと、やがて、ギリギリ、どれだけ）。
+4. **重复词只标首次出现位置**。如果某个词（相同 lemma）已在「已有词条」中，则跳过，不要重复输出。
 5. **边界词先询问（questions）**：如果某个词存在拿不准的选择（例如：动词辞书形 vs 名词、复合动词合并 vs 拆分、汉字 vs 假名），不要擅自决定，把它放到 questions 数组里，提供 2~3 个选项让用户点选（每个选项都要给出完整可用的 entry）。确定无疑的词直接放进 entries。
 
 ## 歌词（行号: 文本）
@@ -304,7 +318,7 @@ ${numberedLines}
 ## 已有词条（跳过勿重复）
 ${existingList || '（无）'}
 
-## 用户要添加的词
+## 用户输入
 ${rawInput}
 
 ## 输出 JSON 格式
@@ -322,7 +336,7 @@ ${rawInput}
       ]
     }
   ],
-  "notFound": ["歌词中未找到的词（如果有）"]
+  "notFound": ["仅放词表模式下在歌词中未找到的词；整句模式下不要把跳过的助词放进来"]
 }`;
   }
 
@@ -350,15 +364,19 @@ ${rawInput}
   }
 
   // ===== 渲染确认问题与预览 =====
-  function getFinalCandidateEntries() {
+  function getFinalCandidateItems() {
     if (!lastAnalysis) return [];
-    const list = [...lastAnalysis.entries];
-    for (const q of lastAnalysis.questions) {
+    const list = lastAnalysis.entries.map((entry, i) => ({ entry, source: 'entry', sourceIdx: i }));
+    lastAnalysis.questions.forEach((q, qi) => {
       const chosenIdx = lastAnalysis.choices.get(q.id) ?? 0;
       const opt = q.options && q.options[chosenIdx];
-      if (opt && opt.entry) list.push(opt.entry);
-    }
+      if (opt && opt.entry) list.push({ entry: opt.entry, source: 'question', sourceIdx: qi });
+    });
     return list;
+  }
+
+  function getFinalCandidateEntries() {
+    return getFinalCandidateItems().map(item => item.entry);
   }
 
   function renderQuestionsAndPreview() {
@@ -396,7 +414,8 @@ ${rawInput}
       questionsEl.innerHTML = '';
     }
 
-    const candidates = getFinalCandidateEntries();
+    const candidateItems = getFinalCandidateItems();
+    const candidates = candidateItems.map(item => item.entry);
     const lines = ctx.song.lines || [];
     const merged = sortWords(lines, [...(ctx.song.words || []), ...candidates]);
     const validationErrs = validateWords(lines, merged);
@@ -409,15 +428,15 @@ ${rawInput}
       ? `<div class="editor-error">${validationErrs.map(escapeHtml).join('<br>')}</div>`
       : '';
 
-    const itemsHtml = candidates.length
-      ? candidates.map((w, idx) => `
+    const itemsHtml = candidateItems.length
+      ? candidateItems.map(({ entry: w, source, sourceIdx }) => `
           <div class="editor-preview-item">
             <div class="editor-preview-main">
               <span class="editor-preview-line">L${w.line}</span>
               <span class="editor-preview-lemma">${escapeHtml(w.lemma)}</span>
               <span class="editor-preview-reading">[${escapeHtml(w.reading)}]</span>
               <span class="word-card-pos">${escapeHtml(w.pos)}</span>
-              <button type="button" class="editor-remove-item" data-idx="${idx}" title="移除此条">×</button>
+              <button type="button" class="editor-remove-item" data-source="${source}" data-sidx="${sourceIdx}" title="移除此条">×</button>
             </div>
             <div class="editor-preview-sub">
               原文「${escapeHtml(w.surface)}」· ${escapeHtml(w.meaning)}${w.origin ? ` · 词源：${escapeHtml(w.origin)}` : ''}
@@ -440,14 +459,12 @@ ${rawInput}
 
     previewEl.querySelectorAll('.editor-remove-item').forEach(btn => {
       btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.idx);
-        const baseLen = lastAnalysis.entries.length;
-        if (idx < baseLen) {
-          lastAnalysis.entries.splice(idx, 1);
+        const source = btn.dataset.source;
+        const sidx = Number(btn.dataset.sidx);
+        if (source === 'entry') {
+          lastAnalysis.entries.splice(sidx, 1);
         } else {
-          // 移除对应的确认题条目
-          let qIdx = idx - baseLen;
-          lastAnalysis.questions.splice(qIdx, 1);
+          lastAnalysis.questions.splice(sidx, 1);
         }
         renderQuestionsAndPreview();
       });
