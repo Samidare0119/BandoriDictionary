@@ -237,6 +237,10 @@
     { "line": 38, "surface": "かけがえのない", "lemma": "かけがえのない", "reading": "かけがえのない", "accent": 5, "pos": "い形", "meaning": "无可替代的；宝贵的" },
     { "line": 38, "surface": "絆", "lemma": "絆", "reading": "きずな", "accent": 0, "pos": "名詞", "meaning": "羁绊；纽带" },
     { "line": 39, "surface": "ヴィヴァーチェ", "lemma": "ヴィヴァーチェ", "reading": "ゔぃゔぁーちぇ", "accent": 2, "pos": "名詞", "meaning": "（音乐）活泼地；快板", "origin": "意大利语 vivace" },
-    { "line": 40, "surface": "伝える", "lemma": "伝える", "reading": "つたえる", "accent": 0, "pos": "動詞・他動", "meaning": "传达；转告；传递" }
+    { "line": 40, "surface": "伝える", "lemma": "伝える", "reading": "つたえる", "accent": 0, "pos": "動詞・他動", "meaning": "传达；转告；传递" },
+    { "line": 43, "surface": "怖さ", "lemma": "怖い", "reading": "こわい", "accent": 2, "pos": "い形", "meaning": "可怕；恐惧" },
+    { "line": 43, "surface": "痛み", "lemma": "痛む", "reading": "いたむ", "accent": 2, "pos": "動詞・自動", "meaning": "疼痛；痛苦" },
+    { "line": 43, "surface": "勇気", "lemma": "勇気", "reading": "ゆうき", "accent": 1, "pos": "名詞", "meaning": "勇气" },
+    { "line": 43, "surface": "源", "lemma": "源", "reading": "みなもと", "accent": 0, "pos": "名詞", "meaning": "源头；源泉" }
   ]
 }
