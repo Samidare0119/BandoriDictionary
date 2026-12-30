@@ -167,6 +167,7 @@
     { "line": 35, "surface": "傷ついた", "lemma": "傷つく", "reading": "きずつく", "pos": "動詞・自動", "meaning": "受伤；受挫" },
     { "line": 36, "surface": "証明", "lemma": "証明", "reading": "しょうめい", "pos": "名詞", "meaning": "证明" },
     { "line": 36, "surface": "決意", "lemma": "決意", "reading": "けつい", "pos": "名詞", "meaning": "决心" },
-    { "line": 37, "surface": "嵐", "lemma": "嵐", "reading": "あらし", "pos": "名詞", "meaning": "暴风雨；风暴" }
+    { "line": 37, "surface": "嵐", "lemma": "嵐", "reading": "あらし", "pos": "名詞", "meaning": "暴风雨；风暴" },
+    { "line": 38, "surface": "かけがえのない", "lemma": "かけがえのない", "reading": "かけがえのない", "pos": "い形", "meaning": "无可替代的；宝贵的" }
   ]
 }
