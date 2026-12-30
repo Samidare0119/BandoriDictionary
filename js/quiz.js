@@ -295,10 +295,19 @@ function checkAnswer(input, word) {
     form.onsubmit = (e) => {
       e.preventDefault();
       if (checkAnswer(input.value, w)) {
-        feedback.innerHTML = '<span class="correct">✓ 正确！</span>';
+        feedback.innerHTML = `
+          <div class="correct">✓ 正确！</div>
+          <div class="quiz-answer">
+            <div>辞书形（汉字）：<b>${escapeHtml(w.lemma)}</b></div>
+            <div>假名：${escapeHtml(w.reading)}</div>
+            ${w.origin ? `<div>词源：${escapeHtml(w.origin)}</div>` : ''}
+          </div>
+          <div class="quiz-next"><button class="btn btn-primary" id="quiz-next">下一个 →</button></div>`;
         form.style.display = 'none';
         revealBtn.style.display = 'none';
-        nextTimer = setTimeout(() => { nextTimer = null; pos++; render({ focus: true }); }, 700);
+        const nextBtn = document.getElementById('quiz-next');
+        nextBtn.onclick = () => { pos++; render({ focus: true }); };
+        nextBtn.focus();
       } else {
         feedback.innerHTML = '<span class="wrong">✗ 不对，再试试</span>';
         input.select();
