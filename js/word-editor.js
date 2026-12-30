@@ -1,4 +1,4 @@
-// 网页端生词添加器：歌词划词 / 词表批量输入 + Gemini AI 按规则解析 + 边界词确认 + 直连 GitHub 提交
+// 网页端生词添加器：歌词划词 / 词表批量输入 + DeepSeek AI 按规则解析 + 边界词确认 + 直连 GitHub 提交
 (function () {
   const STORAGE_KEY = 'bandori_dict_settings';
   const POS_LIST = ['動詞・自動', '動詞・他動', '名詞', 'い形', 'な形', '副詞'];
@@ -10,8 +10,8 @@
   const toggleSettingsBtn = document.getElementById('editor-toggle-settings');
   const settingsBox = document.getElementById('editor-settings');
   const cfgTokenEl = document.getElementById('cfg-github-token');
-  const cfgGeminiEl = document.getElementById('cfg-gemini-key');
-  const cfgModelEl = document.getElementById('cfg-gemini-model');
+  const cfgDeepseekEl = document.getElementById('cfg-deepseek-key');
+  const cfgModelEl = document.getElementById('cfg-deepseek-model');
   const cfgRepoEl = document.getElementById('cfg-github-repo');
   const cfgSaveBtn = document.getElementById('cfg-save');
   const cfgStatusEl = document.getElementById('cfg-status');
@@ -37,25 +37,22 @@
     return 'Samidare0119/BandoriDictionary';
   }
 
-  const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
-  const DEPRECATED_MODELS = new Set(['gemini-2.0-flash', 'gemini-2.5-flash']);
+  const DEFAULT_DEEPSEEK_MODEL = 'deepseek-chat';
 
   function loadSettings() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      let model = (raw.geminiModel || DEFAULT_GEMINI_MODEL).trim();
-      if (DEPRECATED_MODELS.has(model)) model = DEFAULT_GEMINI_MODEL;
       return {
         githubToken: (raw.githubToken || '').trim(),
-        geminiKey: (raw.geminiKey || '').trim(),
-        geminiModel: model,
+        deepseekKey: (raw.deepseekKey || '').trim(),
+        deepseekModel: (raw.deepseekModel || DEFAULT_DEEPSEEK_MODEL).trim(),
         githubRepo: (raw.githubRepo || inferDefaultRepo()).trim(),
       };
     } catch (_) {
       return {
         githubToken: '',
-        geminiKey: '',
-        geminiModel: DEFAULT_GEMINI_MODEL,
+        deepseekKey: '',
+        deepseekModel: DEFAULT_DEEPSEEK_MODEL,
         githubRepo: inferDefaultRepo(),
       };
     }
@@ -68,10 +65,10 @@
   function syncSettingsForm() {
     const s = loadSettings();
     cfgTokenEl.value = s.githubToken;
-    cfgGeminiEl.value = s.geminiKey;
-    cfgModelEl.value = s.geminiModel || DEFAULT_GEMINI_MODEL;
+    cfgDeepseekEl.value = s.deepseekKey;
+    cfgModelEl.value = s.deepseekModel || DEFAULT_DEEPSEEK_MODEL;
     cfgRepoEl.value = s.githubRepo || inferDefaultRepo();
-    const configured = Boolean(s.githubToken && s.geminiKey);
+    const configured = Boolean(s.githubToken && s.deepseekKey);
     toggleSettingsBtn.textContent = configured ? 'API 设置 ✓' : 'API 设置（未配置）';
     return configured;
   }
@@ -95,7 +92,7 @@
     }
     if (configured) inputEl.focus();
     else if (!cfgTokenEl.value) cfgTokenEl.focus();
-    else cfgGeminiEl.focus();
+    else cfgDeepseekEl.focus();
   }
 
   function closeModal() {
@@ -126,8 +123,8 @@
   cfgSaveBtn.addEventListener('click', () => {
     const next = {
       githubToken: cfgTokenEl.value.trim(),
-      geminiKey: cfgGeminiEl.value.trim(),
-      geminiModel: cfgModelEl.value.trim() || DEFAULT_GEMINI_MODEL,
+      deepseekKey: cfgDeepseekEl.value.trim(),
+      deepseekModel: cfgModelEl.value.trim() || DEFAULT_DEEPSEEK_MODEL,
       githubRepo: cfgRepoEl.value.trim() || inferDefaultRepo(),
     };
     saveSettings(next);
@@ -329,7 +326,7 @@ ${rawInput}
 ## 输出 JSON 格式
 {
   "entries": [
-    { "line": 0, "surface": "...", "lemma": "...", "reading": "...", "pos": "...", "meaning": "..." }
+    { "line": 0, "surface": "...", "lemma": "...", "reading": "...", "accent": 0, "pos": "...", "meaning": "..." }
   ],
   "questions": [
     {
@@ -337,7 +334,7 @@ ${rawInput}
       "word": "原词",
       "question": "简短中文问题描述",
       "options": [
-        { "label": "选项说明（推荐）", "entry": { "line": 0, "surface": "...", "lemma": "...", "reading": "...", "pos": "...", "meaning": "..." } }
+        { "label": "选项说明（推荐）", "entry": { "line": 0, "surface": "...", "lemma": "...", "reading": "...", "accent": 0, "pos": "...", "meaning": "..." } }
       ]
     }
   ],
@@ -345,25 +342,29 @@ ${rawInput}
 }`;
   }
 
-  async function callGemini(settings, prompt) {
-    const model = settings.geminiModel || DEFAULT_GEMINI_MODEL;
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.geminiKey)}`;
-    const res = await fetch(url, {
+  async function callDeepSeek(settings, prompt) {
+    const model = settings.deepseekModel || DEFAULT_DEEPSEEK_MODEL;
+    const payload = {
+      model,
+      messages: [{ role: 'user', content: prompt }],
+    };
+    if (model !== 'deepseek-reasoner') {
+      payload.temperature = 0.1;
+      payload.response_format = { type: 'json_object' };
+    }
+    const res = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.1,
-        },
-      }),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${settings.deepseekKey}`,
+      },
+      body: JSON.stringify(payload),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error((data.error && data.error.message) || `Gemini API HTTP ${res.status}`);
+      throw new Error((data.error && data.error.message) || `DeepSeek API HTTP ${res.status}`);
     }
-    const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+    const text = data.choices?.[0]?.message?.content || '';
     const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
     return JSON.parse(cleaned);
   }
@@ -499,9 +500,9 @@ ${rawInput}
   async function handleAnalyze() {
     if (!ctx) return;
     const settings = loadSettings();
-    if (!settings.githubToken || !settings.geminiKey) {
+    if (!settings.githubToken || !settings.deepseekKey) {
       settingsBox.hidden = false;
-      setStatus('请先填写并保存 GitHub Token 与 Gemini API Key', 'error');
+      setStatus('请先填写并保存 GitHub Token 与 DeepSeek API Key', 'error');
       return;
     }
     const raw = inputEl.value.trim();
@@ -513,10 +514,10 @@ ${rawInput}
     analyzeBtn.disabled = true;
     questionsEl.hidden = true;
     previewEl.hidden = true;
-    setStatus('Gemini 解析中…');
+    setStatus('DeepSeek 解析中…');
 
     try {
-      const result = await callGemini(settings, buildGeminiPrompt(ctx.song, raw));
+      const result = await callDeepSeek(settings, buildGeminiPrompt(ctx.song, raw));
       const entries = Array.isArray(result.entries) ? result.entries : [];
       const questions = Array.isArray(result.questions) ? result.questions : [];
       const notFound = Array.isArray(result.notFound) ? result.notFound : [];
