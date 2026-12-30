@@ -71,7 +71,7 @@ function checkAnswer(input, word) {
   const pickerEl = document.getElementById('song-picker');
   const pickerPanelEl = document.getElementById('picker-panel');
   const pickerSearchEl = document.getElementById('picker-search');
-  const pickerBandEl = document.getElementById('picker-band');
+  const pickerBandsEl = document.getElementById('picker-bands');
   const pickerListEl = document.getElementById('picker-list');
   const pickerSummaryEl = document.getElementById('picker-summary');
   const pickerAllBtn = document.getElementById('picker-all');
@@ -151,8 +151,19 @@ function checkAnswer(input, word) {
   }
 
   const bands = [...new Set(loadedSongs.map(s => s.band).filter(Boolean))];
-  pickerBandEl.innerHTML = '<option value="ALL">全部乐队</option>' +
-    bands.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+  let activeBand = 'ALL';
+
+  function renderBandPills() {
+    const opts = [{ key: 'ALL', label: '全部乐队' }, ...bands.map(b => ({ key: b, label: b }))];
+    pickerBandsEl.innerHTML = opts.map(o => `
+      <button type="button"
+        class="picker-band-pill${activeBand === o.key ? ' is-active' : ''}"
+        data-band="${escapeHtml(o.key)}"
+        aria-pressed="${activeBand === o.key ? 'true' : 'false'}">
+        ${escapeHtml(o.label)}
+      </button>`).join('');
+  }
+  renderBandPills();
 
   if (loadedSongs.length > 6) {
     pickerPanelEl.hidden = true;
@@ -162,9 +173,8 @@ function checkAnswer(input, word) {
 
   function getFilteredSongs() {
     const q = (pickerSearchEl.value || '').trim().toLowerCase();
-    const band = pickerBandEl.value || 'ALL';
     return loadedSongs.filter(s => {
-      if (band !== 'ALL' && s.band !== band) return false;
+      if (activeBand !== 'ALL' && s.band !== activeBand) return false;
       if (!q) return true;
       return (s.title || '').toLowerCase().includes(q)
         || (s.reading || '').toLowerCase().includes(q)
@@ -179,7 +189,7 @@ function checkAnswer(input, word) {
 
     const filtered = getFilteredSongs();
     const filteredWithWords = filtered.filter(s => s.words.length > 0);
-    const isFiltered = Boolean((pickerSearchEl.value || '').trim() || pickerBandEl.value !== 'ALL');
+    const isFiltered = Boolean((pickerSearchEl.value || '').trim() || activeBand !== 'ALL');
     pickerAllBtn.textContent = isFiltered ? '全选当前' : '全选';
     pickerClearBtn.textContent = isFiltered ? '清空当前' : '清空';
     pickerAllBtn.disabled = filteredWithWords.length === 0 || filteredWithWords.every(s => selectedIds.has(s.id));
@@ -339,7 +349,13 @@ function checkAnswer(input, word) {
   });
 
   pickerSearchEl.addEventListener('input', renderPicker);
-  pickerBandEl.addEventListener('change', renderPicker);
+  pickerBandsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.picker-band-pill');
+    if (!btn) return;
+    activeBand = btn.dataset.band;
+    renderBandPills();
+    renderPicker();
+  });
 
   pickerAllBtn.onclick = () => {
     getFilteredSongs().forEach(s => { if (s.words.length > 0) selectedIds.add(s.id); });
