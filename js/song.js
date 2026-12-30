@@ -42,26 +42,41 @@
   }).catch(() => {});
 
   const wordsByLine = new Map();
-  for (const w of (song.words || [])) {
-    if (!wordsByLine.has(w.line)) wordsByLine.set(w.line, []);
-    wordsByLine.get(w.line).push(w);
-  }
-
   const lines = song.lines || [];
   const translations = song.translations || [];
 
-  lyricsEl.innerHTML = lines.map((line, i) => {
-    if (line.trim() === '') return '<div class="lyric-line spacer"></div>';
-    const segments = tokenizeLine(line, wordsByLine.get(i) || []);
-    const inner = segments.map(seg => {
-      if (seg.word) {
-        return `<span class="word" data-line="${i}" data-surface="${escapeHtml(seg.surface)}">${escapeHtml(seg.surface)}</span>`;
-      }
-      return escapeHtml(seg.text);
+  function renderLyrics() {
+    wordsByLine.clear();
+    for (const w of (song.words || [])) {
+      if (!wordsByLine.has(w.line)) wordsByLine.set(w.line, []);
+      wordsByLine.get(w.line).push(w);
+    }
+
+    lyricsEl.innerHTML = lines.map((line, i) => {
+      if (line.trim() === '') return '<div class="lyric-line spacer"></div>';
+      const segments = tokenizeLine(line, wordsByLine.get(i) || []);
+      const inner = segments.map(seg => {
+        if (seg.word) {
+          return `<span class="word" data-line="${i}" data-surface="${escapeHtml(seg.surface)}">${escapeHtml(seg.surface)}</span>`;
+        }
+        return escapeHtml(seg.text);
+      }).join('');
+      const cn = translations[i] ? `<div class="lyric-cn">${escapeHtml(translations[i])}</div>` : '';
+      return `<div class="lyric-line" data-line="${i}"><div class="lyric-jp">${inner}</div>${cn}</div>`;
     }).join('');
-    const cn = translations[i] ? `<div class="lyric-cn">${escapeHtml(translations[i])}</div>` : '';
-    return `<div class="lyric-line" data-line="${i}"><div class="lyric-jp">${inner}</div>${cn}</div>`;
-  }).join('');
+  }
+
+  renderLyrics();
+
+  window.BandoriSongContext = {
+    id,
+    song,
+    updateWords(newWords) {
+      song.words = newWords;
+      renderLyrics();
+    }
+  };
+  document.dispatchEvent(new CustomEvent('bandori:song-ready', { detail: window.BandoriSongContext }));
 
   lyricsEl.addEventListener('click', (e) => {
     const wordEl = e.target.closest('.word');

@@ -1,0 +1,592 @@
+// 网页端生词添加器：歌词划词 / 词表批量输入 + Gemini AI 按规则解析 + 边界词确认 + 直连 GitHub 提交
+(function () {
+  const STORAGE_KEY = 'bandori_dict_settings';
+  const POS_LIST = ['動詞・自動', '動詞・他動', '名詞', 'い形', 'な形', '副詞'];
+
+  const openBtn = document.getElementById('open-word-editor');
+  const modal = document.getElementById('editor-modal');
+  const backdrop = document.getElementById('editor-backdrop');
+  const closeBtn = document.getElementById('editor-close');
+  const toggleSettingsBtn = document.getElementById('editor-toggle-settings');
+  const settingsBox = document.getElementById('editor-settings');
+  const cfgTokenEl = document.getElementById('cfg-github-token');
+  const cfgGeminiEl = document.getElementById('cfg-gemini-key');
+  const cfgModelEl = document.getElementById('cfg-gemini-model');
+  const cfgRepoEl = document.getElementById('cfg-github-repo');
+  const cfgSaveBtn = document.getElementById('cfg-save');
+  const cfgStatusEl = document.getElementById('cfg-status');
+
+  const inputEl = document.getElementById('editor-input');
+  const analyzeBtn = document.getElementById('editor-analyze');
+  const statusEl = document.getElementById('editor-status');
+  const questionsEl = document.getElementById('editor-questions');
+  const previewEl = document.getElementById('editor-preview');
+  const selectionPill = document.getElementById('selection-add-pill');
+  const lyricsEl = document.getElementById('lyrics');
+
+  if (!openBtn || !modal) return;
+
+  let ctx = window.BandoriSongContext || null;
+  let lastAnalysis = null; // { entries: [], questions: [], choices: Map, notFound: [] }
+  let pendingSelection = '';
+
+  function inferDefaultRepo() {
+    const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+    const seg = location.pathname.split('/').filter(Boolean)[0];
+    if (m && seg) return `${m[1]}/${seg}`;
+    return 'Samidare0119/BandoriDictionary';
+  }
+
+  function loadSettings() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      return {
+        githubToken: (raw.githubToken || '').trim(),
+        geminiKey: (raw.geminiKey || '').trim(),
+        geminiModel: (raw.geminiModel || 'gemini-2.5-flash').trim(),
+        githubRepo: (raw.githubRepo || inferDefaultRepo()).trim(),
+      };
+    } catch (_) {
+      return {
+        githubToken: '',
+        geminiKey: '',
+        geminiModel: 'gemini-2.5-flash',
+        githubRepo: inferDefaultRepo(),
+      };
+    }
+  }
+
+  function saveSettings(s) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  }
+
+  function syncSettingsForm() {
+    const s = loadSettings();
+    cfgTokenEl.value = s.githubToken;
+    cfgGeminiEl.value = s.geminiKey;
+    cfgModelEl.value = s.geminiModel || 'gemini-2.5-flash';
+    cfgRepoEl.value = s.githubRepo || inferDefaultRepo();
+    const configured = Boolean(s.githubToken && s.geminiKey);
+    toggleSettingsBtn.textContent = configured ? 'API 设置 ✓' : 'API 设置（未配置）';
+    return configured;
+  }
+
+  function setStatus(msg, type = '') {
+    statusEl.textContent = msg;
+    statusEl.className = 'editor-status' + (type ? ' is-' + type : '');
+  }
+
+  function openModal(prefillText = '') {
+    const configured = syncSettingsForm();
+    settingsBox.hidden = configured;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    if (prefillText) {
+      const cur = inputEl.value.trim();
+      const tokens = cur ? cur.split(/[\s\u3000,，、]+/) : [];
+      if (!tokens.includes(prefillText)) {
+        inputEl.value = cur ? `${cur} ${prefillText}` : prefillText;
+      }
+    }
+    if (configured) inputEl.focus();
+    else if (!cfgTokenEl.value) cfgTokenEl.focus();
+    else cfgGeminiEl.focus();
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+
+  function onSongReady(detail) {
+    ctx = detail;
+    openBtn.hidden = false;
+  }
+
+  if (ctx) onSongReady(ctx);
+  document.addEventListener('bandori:song-ready', (e) => onSongReady(e.detail));
+
+  openBtn.addEventListener('click', () => openModal());
+  closeBtn.addEventListener('click', closeModal);
+  backdrop.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  toggleSettingsBtn.addEventListener('click', () => {
+    settingsBox.hidden = !settingsBox.hidden;
+    cfgStatusEl.textContent = '';
+  });
+
+  cfgSaveBtn.addEventListener('click', () => {
+    const next = {
+      githubToken: cfgTokenEl.value.trim(),
+      geminiKey: cfgGeminiEl.value.trim(),
+      geminiModel: cfgModelEl.value.trim() || 'gemini-2.5-flash',
+      githubRepo: cfgRepoEl.value.trim() || inferDefaultRepo(),
+    };
+    saveSettings(next);
+    const ok = syncSettingsForm();
+    cfgStatusEl.textContent = ok ? '✓ 已保存到本地浏览器' : '已保存（请补全 Token 和 Key）';
+    if (ok) {
+      setTimeout(() => {
+        settingsBox.hidden = true;
+        cfgStatusEl.textContent = '';
+      }, 600);
+    }
+  });
+
+  // ===== 歌词划词浮动按钮 =====
+  function checkSelection() {
+    if (!ctx || !modal.hidden) {
+      selectionPill.hidden = true;
+      return;
+    }
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) {
+      selectionPill.hidden = true;
+      return;
+    }
+    const text = sel.toString().trim().replace(/\s+/g, ' ');
+    if (!text || text.length > 30) {
+      selectionPill.hidden = true;
+      return;
+    }
+    const anchor = sel.anchorNode && (sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode);
+    if (!anchor || !lyricsEl.contains(anchor) || !anchor.closest('.lyric-jp')) {
+      selectionPill.hidden = true;
+      return;
+    }
+    pendingSelection = text;
+    selectionPill.textContent = `＋ 加入「${text.length > 12 ? text.slice(0, 12) + '…' : text}」`;
+    selectionPill.hidden = false;
+  }
+
+  document.addEventListener('mouseup', () => setTimeout(checkSelection, 10));
+  document.addEventListener('touchend', () => setTimeout(checkSelection, 50));
+  document.addEventListener('selectionchange', () => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) selectionPill.hidden = true;
+  });
+
+  selectionPill.addEventListener('click', () => {
+    const text = pendingSelection;
+    selectionPill.hidden = true;
+    if (window.getSelection) window.getSelection().removeAllRanges();
+    openModal(text);
+  });
+
+  // ===== 校验与格式化（与 validate.cjs / fetch-netease.mjs 对齐）=====
+  function validateWords(lines, words) {
+    const REQUIRED = ['line', 'surface', 'lemma', 'reading', 'pos', 'meaning'];
+    const byLine = new Map();
+    const errors = [];
+
+    for (const w of words) {
+      for (const k of REQUIRED) {
+        if (w[k] === undefined || w[k] === null || w[k] === '') {
+          errors.push(`词条「${w.surface || w.lemma || '?'}」缺少字段 ${k}`);
+        }
+      }
+      if (!POS_LIST.includes(w.pos)) {
+        errors.push(`词条「${w.lemma}」词性不合法：${w.pos}`);
+      }
+      if (!Number.isInteger(w.line) || w.line < 0 || w.line >= lines.length) {
+        errors.push(`词条「${w.surface}」行号越界：${w.line}`);
+        continue;
+      }
+      if (!byLine.has(w.line)) byLine.set(w.line, []);
+      byLine.get(w.line).push(w);
+    }
+
+    for (const [lineIdx, lineWords] of byLine.entries()) {
+      const line = lines[lineIdx];
+      const sorted = [...lineWords].sort((a, b) => line.indexOf(a.surface) - line.indexOf(b.surface));
+      let cursor = 0;
+      let recon = '';
+      for (const w of sorted) {
+        const idx = line.indexOf(w.surface, cursor);
+        if (idx === -1) {
+          errors.push(`第 ${lineIdx} 行未找到或与同句词条重叠：「${w.surface}」`);
+          continue;
+        }
+        if (idx > cursor) recon += line.slice(cursor, idx);
+        recon += w.surface;
+        cursor = idx + w.surface.length;
+      }
+      if (cursor < line.length) recon += line.slice(cursor);
+      if (recon !== line) {
+        errors.push(`第 ${lineIdx} 行分词还原失败`);
+      }
+    }
+    return errors;
+  }
+
+  function sortWords(lines, words) {
+    return [...words].sort((a, b) => {
+      if (a.line !== b.line) return a.line - b.line;
+      const la = lines[a.line] || '';
+      const lb = lines[b.line] || '';
+      return la.indexOf(a.surface) - lb.indexOf(b.surface);
+    });
+  }
+
+  function formatSongJson(song) {
+    const fields = [
+      `  "id": ${JSON.stringify(song.id)}`,
+      `  "title": ${JSON.stringify(song.title)}`,
+      `  "band": ${JSON.stringify(song.band)}`,
+      `  "reading": ${JSON.stringify(song.reading || '')}`,
+    ];
+    if (song.neteaseId) {
+      fields.push(`  "neteaseId": ${song.neteaseId}`);
+    }
+    const formatStrArr = (arr) => arr.length
+      ? '[\n' + arr.map(s => '    ' + JSON.stringify(s)).join(',\n') + '\n  ]'
+      : '[]';
+    const formatWordsArr = (arr) => arr.length
+      ? '[\n' + arr.map(w => {
+        const ordered = {
+          line: w.line,
+          surface: w.surface,
+          lemma: w.lemma,
+          reading: w.reading,
+          pos: w.pos,
+          meaning: w.meaning,
+          ...(w.origin ? { origin: w.origin } : {}),
+        };
+        return '    { ' + Object.entries(ordered).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(', ') + ' }';
+      }).join(',\n') + '\n  ]'
+      : '[]';
+
+    fields.push(`  "lines": ${formatStrArr(song.lines || [])}`);
+    fields.push(`  "translations": ${formatStrArr(song.translations || [])}`);
+    fields.push(`  "words": ${formatWordsArr(song.words || [])}`);
+    return '{\n' + fields.join(',\n') + '\n}\n';
+  }
+
+  // ===== Gemini AI 解析 =====
+  function buildGeminiPrompt(song, rawInput) {
+    const numberedLines = (song.lines || []).map((l, i) => `${i}: ${l}`).join('\n');
+    const existingList = (song.words || []).map(w => `${w.lemma}(line ${w.line}: ${w.surface})`).join('、');
+
+    return `你是 BandoriDictionary 的日语歌词生词标注助手。请严格按以下规则，把用户给出的词表标注到歌曲《${song.title}》（${song.band}）的歌词中，并只输出合法 JSON。
+
+## 核心规则
+1. **词条字段**：
+   - line: 整数，0-based 行号（对应下方歌词行号），必须在 lines[line] 中首次出现该词的位置。
+   - surface: 字符串，必须与 lines[line] 中的实际写法逐字完全一致（包含变形、假名、全半角）。
+   - lemma: 辞书形（生词本按它去重）。
+   - reading: lemma 的平假名读音。
+   - pos: 只能是这六个之一：動詞・自動 / 動詞・他動 / 名詞 / い形 / な形 / 副詞。
+   - meaning: 简洁中文释义（多个义项用中文分号；隔开）。
+   - origin: 可选字段，仅片假名外来词必须填写「来源语言 源语言单词」（如 "英语 quintet"、"意大利语 vivace"），非外来词不要输出该字段；且 meaning 保持纯中文，不要剧透源词。
+2. **辞书形与词形还原**：
+   - 有动词词根的一律还原为原动词辞书形：活用变形/被动形/使役形（吹かれた→吹く、はためかせて→はためく）、动词连用形名词化（思い→思う、焦り→焦る、苦しみ→苦しむ）。
+   - 「形容词+さ」还原为形容词（愛しさ→愛しい）。
+   - 复合动词尽量合并为单个复合动词（如 燃やし尽くす、降り積もる、立ち塞がる）。
+   - 所有サ変動詞一律按名詞存，不带「する」（如 感謝、覚悟、勝負、深呼吸）。
+3. **汉字与假名写法（lemma）**：
+   - 有汉字形式尽量写成日语标准汉字（たやす→絶やす、握りしめる→握り締める、付いてくる→付いて来る、立ちふさがる→立ち塞がる、降りしきる→降り頻る、噓→嘘）。
+   - 写成汉字容易与其他读音/词义混淆的保留假名（如 ぬるい、ほどける）。
+   - 拟声拟态词、纯假名副词保留假名（如 そっと、やがて、ギリギリ）。
+4. **重复词只标首次出现位置**。如果某个词已在「已有词条」中，则跳过，不要重复输出。
+5. **边界词先询问（questions）**：如果某个词存在拿不准的选择（例如：动词辞书形 vs 名词、复合动词合并 vs 拆分、汉字 vs 假名），不要擅自决定，把它放到 questions 数组里，提供 2~3 个选项让用户点选（每个选项都要给出完整可用的 entry）。确定无疑的词直接放进 entries。
+
+## 歌词（行号: 文本）
+${numberedLines}
+
+## 已有词条（跳过勿重复）
+${existingList || '（无）'}
+
+## 用户要添加的词
+${rawInput}
+
+## 输出 JSON 格式
+{
+  "entries": [
+    { "line": 0, "surface": "...", "lemma": "...", "reading": "...", "pos": "...", "meaning": "..." }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "word": "原词",
+      "question": "简短中文问题描述",
+      "options": [
+        { "label": "选项说明（推荐）", "entry": { "line": 0, "surface": "...", "lemma": "...", "reading": "...", "pos": "...", "meaning": "..." } }
+      ]
+    }
+  ],
+  "notFound": ["歌词中未找到的词（如果有）"]
+}`;
+  }
+
+  async function callGemini(settings, prompt) {
+    const model = settings.geminiModel || 'gemini-2.5-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.geminiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.1,
+        },
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error((data.error && data.error.message) || `Gemini API HTTP ${res.status}`);
+    }
+    const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+    const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    return JSON.parse(cleaned);
+  }
+
+  // ===== 渲染确认问题与预览 =====
+  function getFinalCandidateEntries() {
+    if (!lastAnalysis) return [];
+    const list = [...lastAnalysis.entries];
+    for (const q of lastAnalysis.questions) {
+      const chosenIdx = lastAnalysis.choices.get(q.id) ?? 0;
+      const opt = q.options && q.options[chosenIdx];
+      if (opt && opt.entry) list.push(opt.entry);
+    }
+    return list;
+  }
+
+  function renderQuestionsAndPreview() {
+    if (!lastAnalysis) return;
+    const { questions, notFound } = lastAnalysis;
+
+    if (questions.length) {
+      questionsEl.hidden = false;
+      questionsEl.innerHTML = `<div class="editor-section-title">有拿不准的词，请确认：</div>` +
+        questions.map((q) => {
+          const selected = lastAnalysis.choices.get(q.id) ?? 0;
+          return `
+            <div class="editor-q-card">
+              <div class="editor-q-title">${escapeHtml(q.question || q.word)}</div>
+              <div class="editor-q-opts">
+                ${(q.options || []).map((opt, idx) => `
+                  <label class="editor-q-opt${selected === idx ? ' is-picked' : ''}">
+                    <input type="radio" name="q-${escapeHtml(q.id)}" value="${idx}" ${selected === idx ? 'checked' : ''}>
+                    <span>${escapeHtml(opt.label)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>`;
+        }).join('');
+
+      questionsEl.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const qid = radio.name.slice(2);
+          lastAnalysis.choices.set(qid, Number(radio.value));
+          renderQuestionsAndPreview();
+        });
+      });
+    } else {
+      questionsEl.hidden = true;
+      questionsEl.innerHTML = '';
+    }
+
+    const candidates = getFinalCandidateEntries();
+    const lines = ctx.song.lines || [];
+    const merged = sortWords(lines, [...(ctx.song.words || []), ...candidates]);
+    const validationErrs = validateWords(lines, merged);
+
+    previewEl.hidden = false;
+    const notFoundHtml = notFound.length
+      ? `<div class="editor-warn">歌词中未找到（已跳过）：${notFound.map(escapeHtml).join('、')}</div>`
+      : '';
+    const errHtml = validationErrs.length
+      ? `<div class="editor-error">${validationErrs.map(escapeHtml).join('<br>')}</div>`
+      : '';
+
+    const itemsHtml = candidates.length
+      ? candidates.map((w, idx) => `
+          <div class="editor-preview-item">
+            <div class="editor-preview-main">
+              <span class="editor-preview-line">L${w.line}</span>
+              <span class="editor-preview-lemma">${escapeHtml(w.lemma)}</span>
+              <span class="editor-preview-reading">[${escapeHtml(w.reading)}]</span>
+              <span class="word-card-pos">${escapeHtml(w.pos)}</span>
+              <button type="button" class="editor-remove-item" data-idx="${idx}" title="移除此条">×</button>
+            </div>
+            <div class="editor-preview-sub">
+              原文「${escapeHtml(w.surface)}」· ${escapeHtml(w.meaning)}${w.origin ? ` · 词源：${escapeHtml(w.origin)}` : ''}
+            </div>
+          </div>
+        `).join('')
+      : '<div class="editor-empty">没有可添加的新词条（可能均已存在或未匹配到）。</div>';
+
+    previewEl.innerHTML = `
+      <div class="editor-section-title">待写入词条（${candidates.length} 条）</div>
+      ${notFoundHtml}
+      ${errHtml}
+      <div class="editor-preview-list">${itemsHtml}</div>
+      ${candidates.length ? `
+        <div class="editor-commit-row">
+          <button type="button" class="btn btn-primary" id="editor-commit" ${validationErrs.length ? 'disabled' : ''}>
+            确认并提交到 GitHub
+          </button>
+        </div>` : ''}`;
+
+    previewEl.querySelectorAll('.editor-remove-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        const baseLen = lastAnalysis.entries.length;
+        if (idx < baseLen) {
+          lastAnalysis.entries.splice(idx, 1);
+        } else {
+          // 移除对应的确认题条目
+          let qIdx = idx - baseLen;
+          lastAnalysis.questions.splice(qIdx, 1);
+        }
+        renderQuestionsAndPreview();
+      });
+    });
+
+    const commitBtn = document.getElementById('editor-commit');
+    if (commitBtn) {
+      commitBtn.addEventListener('click', handleCommit);
+    }
+  }
+
+  // ===== UTF-8 Base64 工具 & GitHub Contents API =====
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  async function handleAnalyze() {
+    if (!ctx) return;
+    const settings = loadSettings();
+    if (!settings.githubToken || !settings.geminiKey) {
+      settingsBox.hidden = false;
+      setStatus('请先填写并保存 GitHub Token 与 Gemini API Key', 'error');
+      return;
+    }
+    const raw = inputEl.value.trim();
+    if (!raw) {
+      setStatus('请输入或划选至少一个单词', 'error');
+      return;
+    }
+
+    analyzeBtn.disabled = true;
+    questionsEl.hidden = true;
+    previewEl.hidden = true;
+    setStatus('Gemini 解析中…');
+
+    try {
+      const result = await callGemini(settings, buildGeminiPrompt(ctx.song, raw));
+      const entries = Array.isArray(result.entries) ? result.entries : [];
+      const questions = Array.isArray(result.questions) ? result.questions : [];
+      const notFound = Array.isArray(result.notFound) ? result.notFound : [];
+      const choices = new Map();
+      questions.forEach((q, i) => {
+        if (!q.id) q.id = 'q' + i;
+        choices.set(q.id, 0);
+      });
+      lastAnalysis = { entries, questions, choices, notFound };
+      setStatus('');
+      renderQuestionsAndPreview();
+    } catch (err) {
+      setStatus('解析失败：' + err.message, 'error');
+    } finally {
+      analyzeBtn.disabled = false;
+    }
+  }
+
+  async function handleCommit() {
+    const settings = loadSettings();
+    const candidates = getFinalCandidateEntries();
+    if (!ctx || !candidates.length) return;
+
+    const commitBtn = document.getElementById('editor-commit');
+    if (commitBtn) commitBtn.disabled = true;
+    setStatus('正在拉取最新仓库文件并提交…');
+
+    try {
+      const repo = settings.githubRepo || inferDefaultRepo();
+      const filePath = `data/songs/${encodeURIComponent(ctx.id)}.json`;
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
+      const headers = {
+        Authorization: `Bearer ${settings.githubToken}`,
+        Accept: 'application/vnd.github+json',
+      };
+
+      const getRes = await fetch(`${apiUrl}?ref=main`, { headers, cache: 'no-store' });
+      const getData = await getRes.json().catch(() => ({}));
+      if (!getRes.ok) {
+        throw new Error(getData.message || `读取仓库文件失败 (HTTP ${getRes.status})`);
+      }
+
+      const remoteSong = JSON.parse(base64ToUtf8(getData.content));
+      const lines = remoteSong.lines || ctx.song.lines || [];
+      const existingWords = remoteSong.words || [];
+      const seenLemma = new Set(existingWords.map(w => w.lemma));
+      const seenPos = new Set(existingWords.map(w => `${w.line}:${w.surface}`));
+
+      const toAdd = candidates.filter(w => !seenLemma.has(w.lemma) && !seenPos.has(`${w.line}:${w.surface}`));
+      if (!toAdd.length) {
+        setStatus('这些词在仓库中已存在，无需重复提交', 'ok');
+        return;
+      }
+
+      const mergedWords = sortWords(lines, [...existingWords, ...toAdd]);
+      const errs = validateWords(lines, mergedWords);
+      if (errs.length) {
+        throw new Error(errs.join('；'));
+      }
+
+      remoteSong.words = mergedWords;
+      const newContent = formatSongJson(remoteSong);
+      const addedLabels = toAdd.map(w => w.lemma).slice(0, 5).join('、') + (toAdd.length > 5 ? ' 等' : '');
+      const commitMsg = `为《${remoteSong.title}》补充生词：${addedLabels}`;
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: commitMsg,
+          content: utf8ToBase64(newContent),
+          sha: getData.sha,
+          branch: 'main',
+        }),
+      });
+      const putData = await putRes.json().catch(() => ({}));
+      if (!putRes.ok) {
+        throw new Error(putData.message || `提交失败 (HTTP ${putRes.status})`);
+      }
+
+      // 立即刷新当前页面歌词高亮
+      ctx.updateWords(mergedWords);
+      inputEl.value = '';
+      lastAnalysis = null;
+      questionsEl.hidden = true;
+      previewEl.hidden = true;
+
+      const commitUrl = putData.commit && putData.commit.html_url;
+      statusEl.className = 'editor-status is-ok';
+      statusEl.innerHTML = commitUrl
+        ? `✓ 已添加 ${toAdd.length} 个生词并推送到 GitHub（<a href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener">查看提交</a>）`
+        : `✓ 已添加 ${toAdd.length} 个生词并推送到 GitHub`;
+    } catch (err) {
+      setStatus('提交失败：' + err.message, 'error');
+      if (commitBtn) commitBtn.disabled = false;
+    }
+  }
+
+  analyzeBtn.addEventListener('click', handleAnalyze);
+})();

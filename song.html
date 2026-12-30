@@ -18,12 +18,73 @@
       <label class="toggle">
         <input type="checkbox" id="toggle-translation"> 显示译文
       </label>
-      <p class="hint">点击高亮词查看辞书形、假名、释义与例句</p>
+      <div class="toolbar-right">
+        <p class="hint">点击高亮词查看释义 · 划词可添加</p>
+        <button type="button" class="btn-add-word" id="open-word-editor" hidden>＋ 添加生词</button>
+      </div>
     </div>
     <section class="lyrics" id="lyrics"></section>
   </main>
   <div class="word-card" id="word-card" hidden></div>
+  <button type="button" class="selection-add-pill" id="selection-add-pill" hidden></button>
+  <div class="editor-modal" id="editor-modal" hidden role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+    <div class="editor-backdrop" id="editor-backdrop"></div>
+    <div class="editor-dialog">
+      <div class="editor-head">
+        <h2 id="editor-modal-title">添加生词</h2>
+        <div class="editor-head-actions">
+          <button type="button" class="picker-action" id="editor-toggle-settings">API 设置</button>
+          <button type="button" class="editor-close" id="editor-close" aria-label="关闭">×</button>
+        </div>
+      </div>
+
+      <div class="editor-settings" id="editor-settings" hidden>
+        <p class="editor-settings-note">仅保存在当前浏览器的 localStorage 中，不会上传到仓库。</p>
+        <label class="editor-field">
+          <span>GitHub Token（需该仓库 Contents 读写权限）</span>
+          <input type="password" id="cfg-github-token" placeholder="github_pat_... 或 ghp_..." autocomplete="off">
+        </label>
+        <label class="editor-field">
+          <span>Gemini API Key</span>
+          <input type="password" id="cfg-gemini-key" placeholder="AIza..." autocomplete="off">
+        </label>
+        <div class="editor-field-row">
+          <label class="editor-field">
+            <span>Gemini 模型</span>
+            <input type="text" id="cfg-gemini-model" value="gemini-2.5-flash" list="gemini-models">
+            <datalist id="gemini-models">
+              <option value="gemini-2.5-flash"></option>
+              <option value="gemini-2.5-pro"></option>
+              <option value="gemini-2.0-flash"></option>
+            </datalist>
+          </label>
+          <label class="editor-field">
+            <span>GitHub 仓库</span>
+            <input type="text" id="cfg-github-repo" value="Samidare0119/BandoriDictionary">
+          </label>
+        </div>
+        <div class="editor-settings-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="cfg-save">保存配置</button>
+          <span class="editor-cfg-status" id="cfg-status"></span>
+        </div>
+      </div>
+
+      <div class="editor-body" id="editor-body">
+        <label class="editor-field">
+          <span>输入或粘贴要添加的单词（空格/换行分隔，也可直接划选歌词）</span>
+          <textarea id="editor-input" rows="3" placeholder="例如：覚悟 駆け上がる クインテット&#10;支持变形或假名，AI 会自动还原辞书形并匹配歌词"></textarea>
+        </label>
+        <div class="editor-actions">
+          <button type="button" class="btn btn-primary" id="editor-analyze">AI 解析词条</button>
+          <span class="editor-status" id="editor-status"></span>
+        </div>
+        <div id="editor-questions" class="editor-questions" hidden></div>
+        <div id="editor-preview" class="editor-preview" hidden></div>
+      </div>
+    </div>
+  </div>
   <script src="js/app.js"></script>
   <script src="js/song.js"></script>
+  <script src="js/word-editor.js"></script>
 </body>
 </html>
