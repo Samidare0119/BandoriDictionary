@@ -15,9 +15,14 @@
   </header>
   <main class="container">
     <div class="toolbar">
-      <label class="toggle">
-        <input type="checkbox" id="toggle-translation"> 显示译文
-      </label>
+      <div class="toolbar-toggles">
+        <label class="toggle">
+          <input type="checkbox" id="toggle-translation"> 显示译文
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-ruby" checked> 注音
+        </label>
+      </div>
       <p class="hint">点击高亮词查看释义 · 划词可添加</p>
     </div>
     <section class="lyrics" id="lyrics"></section>

@@ -41,8 +41,10 @@
     }
   }).catch(() => {});
 
+  const toggleRubyEl = document.getElementById('toggle-ruby');
   const wordsByLine = new Map();
   const lines = song.lines || [];
+  const rubyLines = song.rubyLines || [];
   const translations = song.translations || [];
 
   function renderLyrics() {
@@ -54,12 +56,15 @@
 
     lyricsEl.innerHTML = lines.map((line, i) => {
       if (line.trim() === '') return '<div class="lyric-line spacer"></div>';
+      const parsed = rubyLines[i] ? parseRubyLine(rubyLines[i]) : null;
+      const rubies = parsed && parsed.plainText === line ? parsed.rubies : null;
       const segments = tokenizeLine(line, wordsByLine.get(i) || []);
       const inner = segments.map(seg => {
+        const html = renderSliceWithRuby(line, seg.start, seg.end, rubies);
         if (seg.word) {
-          return `<span class="word" data-line="${i}" data-surface="${escapeHtml(seg.surface)}">${escapeHtml(seg.surface)}</span>`;
+          return `<span class="word" data-line="${i}" data-surface="${escapeHtml(seg.surface)}">${html}</span>`;
         }
-        return escapeHtml(seg.text);
+        return html;
       }).join('');
       const cn = translations[i] ? `<div class="lyric-cn">${escapeHtml(translations[i])}</div>` : '';
       return `<div class="lyric-line" data-line="${i}"><div class="lyric-jp">${inner}</div>${cn}</div>`;
@@ -93,4 +98,12 @@
   };
   toggleEl.addEventListener('change', applyTranslation);
   applyTranslation();
+
+  if (toggleRubyEl) {
+    const applyRuby = () => {
+      document.body.classList.toggle('hide-ruby', !toggleRubyEl.checked);
+    };
+    toggleRubyEl.addEventListener('change', applyRuby);
+    applyRuby();
+  }
 })();

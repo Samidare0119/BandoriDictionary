@@ -358,6 +358,9 @@ function formatSongJson(song) {
     : '[]';
 
   fields.push(`  "lines": ${formatStrArr(song.lines)}`);
+  if (Array.isArray(song.rubyLines) && song.rubyLines.length) {
+    fields.push(`  "rubyLines": ${formatStrArr(song.rubyLines)}`);
+  }
   fields.push(`  "translations": ${formatStrArr(song.translations)}`);
   fields.push(`  "words": ${formatWordsArr(song.words)}`);
 
@@ -447,6 +450,7 @@ async function syncSong({ neteaseId, slug, band, reading, title, gap, forceCover
     reading: reading !== undefined ? reading : ((existing && existing.reading) || ''),
     neteaseId: lyric.neteaseId,
     lines,
+    ...(existing && Array.isArray(existing.rubyLines) && existing.rubyLines.length === lines.length ? { rubyLines: existing.rubyLines } : {}),
     translations,
     words,
   };

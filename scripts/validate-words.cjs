@@ -47,5 +47,22 @@ for (let i = 0; i < s.lines.length; i++) {
   }
 }
 
+if (Array.isArray(s.rubyLines)) {
+  if (s.rubyLines.length !== s.lines.length) {
+    bad++;
+    console.log('rubyLines 行数不匹配: ' + s.rubyLines.length + ' vs ' + s.lines.length);
+  } else {
+    for (let i = 0; i < s.lines.length; i++) {
+      const plain = s.rubyLines[i].replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '$1');
+      if (plain !== s.lines[i]) {
+        bad++;
+        console.log('RUBY LINE ' + i + ' 与原文不一致:');
+        console.log('  原文: ' + JSON.stringify(s.lines[i]));
+        console.log('  还原: ' + JSON.stringify(plain));
+      }
+    }
+  }
+}
+
 console.log('词条数 ' + s.words.length + '，' + (bad === 0 ? '全部通过 ✓' : '有 ' + bad + ' 行失败 ✗'));
 process.exit(bad === 0 ? 0 : 1);

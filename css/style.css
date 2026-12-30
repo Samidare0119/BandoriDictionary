@@ -208,6 +208,7 @@ body.page-index {
   background: var(--card); border: 1px solid var(--border); border-radius: 12px;
   padding: 10px 16px; margin-bottom: 24px; box-shadow: var(--shadow);
 }
+.toolbar-toggles { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .toggle { font-size: 14px; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 6px; }
 .hint { font-size: 13px; color: var(--muted); margin: 0; }
 
@@ -217,7 +218,14 @@ body.page-index {
   padding: 10px 16px; box-shadow: var(--shadow);
 }
 .lyric-line.spacer { background: transparent; border: none; box-shadow: none; padding: 6px; }
-.lyric-jp { font-size: 17px; }
+.lyric-jp { font-size: 17px; line-height: 2.25; }
+.lyric-jp ruby { ruby-position: over; ruby-align: center; }
+.lyric-jp rt {
+  font-size: 10.5px; font-weight: 500; color: var(--muted);
+  line-height: 1; letter-spacing: 0; user-select: none;
+}
+.lyric-jp .word rt { color: var(--word-color); opacity: 0.85; }
+.hide-ruby .lyric-jp rt { display: none; }
 .lyric-cn { display: none; font-size: 14px; color: var(--muted); margin-top: 4px; }
 .show-cn .lyric-cn { display: block; }
 
@@ -242,6 +250,39 @@ body.page-index {
   background: var(--word-soft); padding: 2px 9px; border-radius: 999px;
   white-space: nowrap;
 }
+.word-card-pitch { margin-top: 6px; }
+.pitch-accent {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; line-height: 1.3; vertical-align: middle;
+}
+.pitch-num {
+  font-family: monospace; font-size: 11.5px; font-weight: 700;
+  color: var(--word-color); background: var(--word-soft);
+  padding: 1px 6px; border-radius: 6px;
+}
+.pitch-morae {
+  display: inline-flex; align-items: stretch;
+  font-family: var(--font-jp); font-size: 13px;
+}
+.pitch-mora {
+  position: relative; padding: 3px 2px 1px;
+  border-top: 2px solid transparent; border-bottom: 2px solid transparent;
+}
+.pitch-mora.is-high {
+  border-top-color: var(--word-color);
+}
+.pitch-mora.is-low {
+  border-bottom-color: var(--word-underline);
+  color: var(--muted);
+}
+.pitch-mora.is-drop {
+  border-right: 2px solid var(--word-color);
+  padding-right: 3px;
+}
+.pitch-particle {
+  width: 6px; padding: 3px 0 1px; opacity: 0.55;
+}
+.quiz-answer-pitch { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .word-card-origin { font-size: 12px; color: var(--muted); margin-top: 4px; }
 .word-card-meaning { font-size: 15px; margin-top: 8px; }
 .word-card-example { margin-top: 12px; }

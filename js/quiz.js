@@ -143,6 +143,7 @@ function checkAnswer(input, word) {
         seenInSong.add(w.lemma);
         words.push({
           lemma: w.lemma, reading: w.reading, pos: w.pos, meaning: w.meaning,
+          accent: w.accent,
           origin: w.origin || '',
           surface: w.surface, lineText: (song.lines || [])[w.line] || '', song: song.title
         });
@@ -194,6 +195,7 @@ function checkAnswer(input, word) {
             reading: w.reading,
             pos: w.pos,
             meaning: w.meaning,
+            accent: w.accent,
             origin: w.origin || '',
             examples: [ex],
           });
@@ -358,11 +360,13 @@ function checkAnswer(input, word) {
     form.onsubmit = (e) => {
       e.preventDefault();
       if (checkAnswer(input.value, w)) {
+        const pitchHtml = renderPitchAccent(w.reading, w.accent);
         feedback.innerHTML = `
           <div class="correct">✓ 正确！</div>
           <div class="quiz-answer">
             <div>辞书形（汉字）：<b>${escapeHtml(w.lemma)}</b></div>
             <div>假名：${escapeHtml(w.reading)}</div>
+            ${pitchHtml ? `<div class="quiz-answer-pitch">声调：${pitchHtml}</div>` : ''}
             ${w.origin ? `<div>词源：${escapeHtml(w.origin)}</div>` : ''}
           </div>
           <div class="quiz-next"><button class="btn btn-primary" id="quiz-next">下一个 →</button></div>`;
@@ -378,10 +382,12 @@ function checkAnswer(input, word) {
     };
 
     revealBtn.onclick = () => {
+      const pitchHtml = renderPitchAccent(w.reading, w.accent);
       feedback.innerHTML = `
         <div class="quiz-answer">
           <div>辞书形：<b>${escapeHtml(w.lemma)}</b></div>
           <div>假名：${escapeHtml(w.reading)}</div>
+          ${pitchHtml ? `<div class="quiz-answer-pitch">声调：${pitchHtml}</div>` : ''}
           <div>罗马音：${escapeHtml(toRomaji(w.reading))}</div>
           ${w.origin ? `<div>词源：${escapeHtml(w.origin)}</div>` : ''}
         </div>

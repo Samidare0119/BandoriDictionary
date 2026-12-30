@@ -256,6 +256,7 @@
           surface: w.surface,
           lemma: w.lemma,
           reading: w.reading,
+          ...(w.accent !== undefined && w.accent !== null && w.accent !== '' ? { accent: Number(w.accent) } : {}),
           pos: w.pos,
           meaning: w.meaning,
           ...(w.origin ? { origin: w.origin } : {}),
@@ -265,6 +266,9 @@
       : '[]';
 
     fields.push(`  "lines": ${formatStrArr(song.lines || [])}`);
+    if (Array.isArray(song.rubyLines) && song.rubyLines.length) {
+      fields.push(`  "rubyLines": ${formatStrArr(song.rubyLines)}`);
+    }
     fields.push(`  "translations": ${formatStrArr(song.translations || [])}`);
     fields.push(`  "words": ${formatWordsArr(song.words || [])}`);
     return '{\n' + fields.join(',\n') + '\n}\n';
@@ -286,9 +290,9 @@
   - 标点符号、括号、纯英文歌词、纯拟声哼唱（如 La la la）
 - **示例**：若用户输入「嵐の中で紡がれた」（假设该句在歌词第 37 行）：
   必须全面拆出：
-  1. \`嵐\`（surface: "嵐", lemma: "嵐", reading: "あらし", pos: "名詞"）
-  2. \`中\`（surface: "中", lemma: "中", reading: "なか", pos: "名詞"）
-  3. \`紡がれた\`（surface: "紡がれた", lemma: "紡ぐ", reading: "つむぐ", pos: "動詞・他動"）
+  1. \`嵐\`（surface: "嵐", lemma: "嵐", reading: "あらし", accent: 1, pos: "名詞"）
+  2. \`中\`（surface: "中", lemma: "中", reading: "なか", accent: 1, pos: "名詞"）
+  3. \`紡がれた\`（surface: "紡がれた", lemma: "紡ぐ", reading: "つむぐ", accent: 2, pos: "動詞・他動"）
   不能漏掉「中」或「嵐」等任何实词！
 
 ## 核心标注规则
@@ -297,6 +301,7 @@
    - surface: 字符串，必须与 lines[line] 中的实际写法逐字完全一致（包含变形、假名、全半角）。同一行内所有词条的 surface 不能互相重叠或包含。
    - lemma: 辞书形（生词本按它去重）。
    - reading: lemma 的平假名读音。
+   - accent: 整数，东京标准语声调核位置（0=平板型，1=头高型，2/3…=中高/尾高型）。
    - pos: 只能是这六个之一：動詞・自動 / 動詞・他動 / 名詞 / い形 / な形 / 副詞。
    - meaning: 简洁中文释义（多个义项用中文分号；隔开）。
    - origin: 可选字段，仅片假名外来词必须填写「来源语言 源语言单词」（如 "英语 quintet"、"意大利语 vivace"），非外来词不要输出该字段；且 meaning 保持纯中文，不要剧透源词。
@@ -434,7 +439,7 @@ ${rawInput}
             <div class="editor-preview-main">
               <span class="editor-preview-line">L${w.line}</span>
               <span class="editor-preview-lemma">${escapeHtml(w.lemma)}</span>
-              <span class="editor-preview-reading">[${escapeHtml(w.reading)}]</span>
+              <span class="editor-preview-reading">[${escapeHtml(w.reading)}]${w.accent !== undefined && w.accent !== null && w.accent !== '' ? ` · 声调[${escapeHtml(String(w.accent))}]` : ''}</span>
               <span class="word-card-pos">${escapeHtml(w.pos)}</span>
               <button type="button" class="editor-remove-item" data-source="${source}" data-sidx="${sourceIdx}" title="移除此条">×</button>
             </div>
