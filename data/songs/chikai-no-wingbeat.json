@@ -162,6 +162,7 @@
     { "line": 31, "surface": "ほどけない", "lemma": "ほどける", "reading": "ほどける", "pos": "動詞・自動", "meaning": "松开；解开；（心结、痛苦）消散" },
     { "line": 31, "surface": "苦しみ", "lemma": "苦しむ", "reading": "くるしむ", "pos": "動詞・自動", "meaning": "痛苦；受苦；苦恼" },
     { "line": 33, "surface": "失った", "lemma": "失う", "reading": "うしなう", "pos": "動詞・他動", "meaning": "失去；丧失" },
-    { "line": 34, "surface": "取り戻す", "lemma": "取り戻す", "reading": "とりもどす", "pos": "動詞・他動", "meaning": "夺回；恢复" }
+    { "line": 34, "surface": "取り戻す", "lemma": "取り戻す", "reading": "とりもどす", "pos": "動詞・他動", "meaning": "夺回；恢复" },
+    { "line": 35, "surface": "傷ついた", "lemma": "傷つく", "reading": "きずつく", "pos": "動詞・自動", "meaning": "受伤；受挫" }
   ]
 }
