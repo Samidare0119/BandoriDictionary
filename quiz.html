@@ -25,7 +25,15 @@
           <button type="button" class="picker-action" id="picker-toggle" aria-expanded="true">收起</button>
         </div>
       </div>
-      <div class="song-picker-list" id="picker-list"></div>
+      <div class="song-picker-panel" id="picker-panel">
+        <div class="song-picker-filters">
+          <input type="search" class="picker-search" id="picker-search" placeholder="搜索歌名 / 假名 / 乐队…" autocomplete="off">
+          <select class="picker-band-select" id="picker-band" aria-label="按乐队筛选">
+            <option value="ALL">全部乐队</option>
+          </select>
+        </div>
+        <div class="song-picker-list" id="picker-list"></div>
+      </div>
     </section>
     <div class="toolbar">
       <label class="toggle"><input type="checkbox" id="toggle-shuffle"> 乱序</label>
