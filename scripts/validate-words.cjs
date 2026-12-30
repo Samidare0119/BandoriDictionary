@@ -53,7 +53,13 @@ if (Array.isArray(s.rubyLines)) {
     console.log('rubyLines 行数不匹配: ' + s.rubyLines.length + ' vs ' + s.lines.length);
   } else {
     for (let i = 0; i < s.lines.length; i++) {
-      const plain = s.rubyLines[i].replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '$1');
+      const plain = s.rubyLines[i].replace(/\{([^|{}]+)\|([^|{}]+)\}/g, (_, base, rt) => {
+        if (!/^[\u3041-\u3096ー]+$/.test(rt)) {
+          bad++;
+          console.log('RUBY LINE ' + i + ' 注音非纯假名: {' + base + '|' + rt + '}');
+        }
+        return base;
+      });
       if (plain !== s.lines[i]) {
         bad++;
         console.log('RUBY LINE ' + i + ' 与原文不一致:');
