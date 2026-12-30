@@ -155,6 +155,7 @@
     { "line": 19, "surface": "限り", "lemma": "限る", "reading": "かぎる", "pos": "動詞・他動", "meaning": "限制；限于；（连用形）尽头；限度" },
     { "line": 20, "surface": "強く", "lemma": "強い", "reading": "つよい", "pos": "い形", "meaning": "强烈的；坚强的；强有力的" },
     { "line": 20, "surface": "はためかせて", "lemma": "はためく", "reading": "はためく", "pos": "動詞・自動", "meaning": "飘动；拍打；振翅作响" },
+    { "line": 26, "surface": "羽ばたき", "lemma": "羽ばたく", "reading": "はばたく", "pos": "動詞・自動", "meaning": "振翅；展翅飞翔" },
     { "line": 28, "surface": "暗闇", "lemma": "暗闇", "reading": "くらやみ", "pos": "名詞", "meaning": "黑暗；漆黑" },
     { "line": 28, "surface": "焦り", "lemma": "焦る", "reading": "あせる", "pos": "動詞・自動", "meaning": "焦急；焦躁；着急" },
     { "line": 29, "surface": "降り積もる", "lemma": "降り積もる", "reading": "ふりつもる", "pos": "動詞・自動", "meaning": "（雪、情绪等）降落堆积；越积越多" },
