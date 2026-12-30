@@ -31,7 +31,7 @@ body {
 
 /* 日文文本用日文字体，避免中日文字形混用导致粗细不一 */
 .lyric-jp, .word, .word-card-head .lemma, .example-line,
-.quiz-example, .quiz-input, .song-card-title, .song-card-reading, .song-chip-title,
+.quiz-example, .quiz-input, .song-chip-title,
 .album-title, .album-reading, .album-excerpt {
   font-family: var(--font-jp);
 }

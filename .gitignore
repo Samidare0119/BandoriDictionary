@@ -1,4 +1,5 @@
-# 系统文件
+# 系统与工具本地目录
 Thumbs.db
 .DS_Store
 desktop.ini
+.claude/
