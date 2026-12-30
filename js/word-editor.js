@@ -37,20 +37,25 @@
     return 'Samidare0119/BandoriDictionary';
   }
 
+  const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+  const DEPRECATED_MODELS = new Set(['gemini-2.0-flash', 'gemini-2.5-flash']);
+
   function loadSettings() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      let model = (raw.geminiModel || DEFAULT_GEMINI_MODEL).trim();
+      if (DEPRECATED_MODELS.has(model)) model = DEFAULT_GEMINI_MODEL;
       return {
         githubToken: (raw.githubToken || '').trim(),
         geminiKey: (raw.geminiKey || '').trim(),
-        geminiModel: (raw.geminiModel || 'gemini-2.5-flash').trim(),
+        geminiModel: model,
         githubRepo: (raw.githubRepo || inferDefaultRepo()).trim(),
       };
     } catch (_) {
       return {
         githubToken: '',
         geminiKey: '',
-        geminiModel: 'gemini-2.5-flash',
+        geminiModel: DEFAULT_GEMINI_MODEL,
         githubRepo: inferDefaultRepo(),
       };
     }
@@ -64,7 +69,7 @@
     const s = loadSettings();
     cfgTokenEl.value = s.githubToken;
     cfgGeminiEl.value = s.geminiKey;
-    cfgModelEl.value = s.geminiModel || 'gemini-2.5-flash';
+    cfgModelEl.value = s.geminiModel || DEFAULT_GEMINI_MODEL;
     cfgRepoEl.value = s.githubRepo || inferDefaultRepo();
     const configured = Boolean(s.githubToken && s.geminiKey);
     toggleSettingsBtn.textContent = configured ? 'API 设置 ✓' : 'API 设置（未配置）';
@@ -122,7 +127,7 @@
     const next = {
       githubToken: cfgTokenEl.value.trim(),
       geminiKey: cfgGeminiEl.value.trim(),
-      geminiModel: cfgModelEl.value.trim() || 'gemini-2.5-flash',
+      geminiModel: cfgModelEl.value.trim() || DEFAULT_GEMINI_MODEL,
       githubRepo: cfgRepoEl.value.trim() || inferDefaultRepo(),
     };
     saveSettings(next);
@@ -322,7 +327,7 @@ ${rawInput}
   }
 
   async function callGemini(settings, prompt) {
-    const model = settings.geminiModel || 'gemini-2.5-flash';
+    const model = settings.geminiModel || DEFAULT_GEMINI_MODEL;
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.geminiKey)}`;
     const res = await fetch(url, {
       method: 'POST',
