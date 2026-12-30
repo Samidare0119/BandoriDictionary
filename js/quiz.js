@@ -53,12 +53,65 @@ function normalizeRomaji(s) {
   return s.toLowerCase().replace(/[^a-z]/g, '');
 }
 
-// 判对：假名（平/片不区分）· 汉字（辞书形）· 罗马音（不分大小写）
+function isKanjiChar(ch) {
+  return /[\u4E00-\u9FAF\u3400-\u4DBF々ヶ]/.test(ch);
+}
+
+function isHiraganaChar(ch) {
+  return /[\u3041-\u3096ー]/.test(ch);
+}
+
+// 支持部分汉字 + 其余汉字用假名书写（例如：降り頻る → ふり頻る / 降りしきる）
+function checkPartialKanji(inputHira, lemma, readingHira) {
+  if (!lemma || !readingHira) return false;
+  const memo = new Set();
+
+  function dfs(li, ii, ri) {
+    if (li === lemma.length) return ii === inputHira.length && ri === readingHira.length;
+    const key = `${li},${ii},${ri}`;
+    if (memo.has(key)) return false;
+
+    const ch = lemma[li];
+    if (!isKanjiChar(ch)) {
+      const chHira = toHiragana(ch);
+      if (ii < inputHira.length && ri < readingHira.length &&
+          inputHira[ii] === chHira && readingHira[ri] === chHira) {
+        if (dfs(li + 1, ii + 1, ri + 1)) return true;
+      }
+      memo.add(key);
+      return false;
+    }
+
+    // 1) 该汉字位置用户写了原汉字
+    if (ii < inputHira.length && inputHira[ii] === ch) {
+      for (let k = 1; ri + k <= readingHira.length; k++) {
+        if (dfs(li + 1, ii + 1, ri + k)) return true;
+      }
+    }
+
+    // 2) 该汉字位置用户写了对应的假名
+    for (let k = 1; ii + k <= inputHira.length && ri + k <= readingHira.length; k++) {
+      const ic = inputHira[ii + k - 1];
+      if (!isHiraganaChar(ic) || ic !== readingHira[ri + k - 1]) break;
+      if (dfs(li + 1, ii + k, ri + k)) return true;
+    }
+
+    memo.add(key);
+    return false;
+  }
+
+  return dfs(0, 0, 0);
+}
+
+// 判对：假名（平/片不区分）· 汉字（辞书形）· 部分汉字+假名 · 罗马音（不分大小写）
 function checkAnswer(input, word) {
   const raw = (input || '').trim().replace(/\s+/g, '');
   if (!raw) return false;
-  if (toHiragana(raw) === toHiragana(word.reading)) return true;
+  const inputHira = toHiragana(raw);
+  const readingHira = toHiragana(word.reading || '');
+  if (inputHira === readingHira) return true;
   if (raw === word.lemma) return true;
+  if (checkPartialKanji(inputHira, word.lemma, readingHira)) return true;
   if (normalizeRomaji(raw) === normalizeRomaji(toRomaji(word.reading))) return true;
   return false;
 }
