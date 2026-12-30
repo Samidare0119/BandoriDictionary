@@ -241,6 +241,7 @@
     { "line": 43, "surface": "怖さ", "lemma": "怖い", "reading": "こわい", "accent": 2, "pos": "い形", "meaning": "可怕；恐惧" },
     { "line": 43, "surface": "痛み", "lemma": "痛む", "reading": "いたむ", "accent": 2, "pos": "動詞・自動", "meaning": "疼痛；痛苦" },
     { "line": 43, "surface": "勇気", "lemma": "勇気", "reading": "ゆうき", "accent": 1, "pos": "名詞", "meaning": "勇气" },
-    { "line": 43, "surface": "源", "lemma": "源", "reading": "みなもと", "accent": 0, "pos": "名詞", "meaning": "源头；源泉" }
+    { "line": 43, "surface": "源", "lemma": "源", "reading": "みなもと", "accent": 0, "pos": "名詞", "meaning": "源头；源泉" },
+    { "line": 46, "surface": "音色", "lemma": "音色", "reading": "ねいろ", "accent": 0, "pos": "名詞", "meaning": "音色；音质" }
   ]
 }
