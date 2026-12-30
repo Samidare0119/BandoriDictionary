@@ -123,17 +123,27 @@ function checkAnswer(input, word) {
   let nextTimer = null;
 
   function buildItems() {
-    const seen = new Set();
-    const list = [];
+    const byLemma = new Map();
     for (const s of loadedSongs) {
       if (!selectedIds.has(s.id)) continue;
       for (const w of s.words) {
-        if (seen.has(w.lemma)) continue;
-        seen.add(w.lemma);
-        list.push(w);
+        const ex = { surface: w.surface, lineText: w.lineText, song: w.song };
+        const existing = byLemma.get(w.lemma);
+        if (existing) {
+          existing.examples.push(ex);
+        } else {
+          byLemma.set(w.lemma, {
+            lemma: w.lemma,
+            reading: w.reading,
+            pos: w.pos,
+            meaning: w.meaning,
+            origin: w.origin || '',
+            examples: [ex],
+          });
+        }
       }
     }
-    return list;
+    return [...byLemma.values()];
   }
 
   function renderPicker() {
@@ -213,13 +223,23 @@ function checkAnswer(input, word) {
       return;
     }
     const w = items[order[pos]];
-    progressEl.textContent = '第 ' + (pos + 1) + ' / ' + order.length + ' 个 · ' + w.song;
+    const songNames = w.examples.map(ex => ex.song).join(' / ');
+    progressEl.textContent = '第 ' + (pos + 1) + ' / ' + order.length + ' 个 · ' + songNames;
+
+    const examplesHtml = w.examples.length === 1
+      ? `<div class="quiz-example">${blankedExample(w.examples[0].lineText, w.examples[0].surface)}</div>`
+      : `<div class="quiz-examples">${w.examples.map(ex => `
+          <div class="quiz-example-item">
+            <div class="quiz-example">${blankedExample(ex.lineText, ex.surface)}</div>
+            <div class="quiz-example-song">《${escapeHtml(ex.song)}》</div>
+          </div>`).join('')}
+        </div>`;
 
     quizEl.innerHTML = `
       <div class="quiz-card">
         <div class="quiz-pos"><span class="word-card-pos">${escapeHtml(w.pos)}</span></div>
         <div class="quiz-meaning">${escapeHtml(w.meaning)}</div>
-        <div class="quiz-example">${blankedExample(w.lineText, w.surface)}</div>
+        ${examplesHtml}
         <div class="quiz-hint">写出辞书形（假名 / 汉字 / 罗马音均可）</div>
         <form class="quiz-form" id="quiz-form" autocomplete="off">
           <input class="quiz-input" id="quiz-input" type="text" placeholder="输入日语…" autocapitalize="off" autocorrect="off" spellcheck="false">
