@@ -33,7 +33,7 @@ body {
 .lyric-jp, .word, .word-card-head .lemma, .example-line,
 .quiz-example, .quiz-input, .song-pick-title,
 .album-title, .album-reading, .album-excerpt,
-.grammar-card-pattern, .grammar-ex-jp, #grammar-modal-title {
+.grammar-ex-jp {
   font-family: var(--font-jp);
 }
 
@@ -568,7 +568,7 @@ body.modal-open { overflow: hidden; }
 .show-grammar .lyric-grammar-row { display: flex; }
 .grammar-tag {
   display: inline-flex; align-items: center; gap: 4px;
-  font-family: var(--font-jp); font-size: 12px; font-weight: 600;
+  font-family: var(--font-cn); font-size: 12px; font-weight: 600;
   color: var(--word-color); background: var(--word-soft);
   border: 1px dashed var(--word-underline); border-radius: 999px;
   padding: 2px 10px; cursor: pointer;
@@ -610,7 +610,7 @@ body.modal-open { overflow: hidden; }
   display: flex; align-items: baseline; justify-content: space-between;
   gap: 10px; flex-wrap: wrap;
 }
-.grammar-card-pattern { margin: 0; font-size: 19px; font-weight: 800; color: var(--word-color); }
+.grammar-card-pattern { margin: 0; font-size: 19px; font-weight: 700; color: var(--word-color); }
 .grammar-song-link {
   font-size: 12px; font-weight: 600; color: var(--word-color);
   background: var(--word-soft); padding: 2px 10px; border-radius: 999px;
