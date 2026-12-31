@@ -73,6 +73,7 @@ if (Array.isArray(s.rubyLines)) {
 
 if (Array.isArray(s.grammar)) {
   const G_REQ = ['line', 'surface', 'pattern', 'meaning', 'formation', 'explanation'];
+  const G_CATS = new Set(['te-form', 'verb-voice', 'verb-aux', 'ta-nai-form', 'particle', 'nominal', 'other']);
   const songsDir = path.dirname(path.resolve(file));
   const otherSongsCache = new Map();
   const loadOtherSong = (songId) => {
@@ -89,6 +90,10 @@ if (Array.isArray(s.grammar)) {
         bad++;
         console.log('GRAMMAR 缺少字段 ' + k + ': ' + JSON.stringify(g));
       }
+    }
+    if (g.category !== undefined && !G_CATS.has(g.category)) {
+      bad++;
+      console.log('GRAMMAR category 非法: ' + JSON.stringify(g.category));
     }
     if (typeof g.line === 'number' && s.lines[g.line] && !s.lines[g.line].includes(g.surface)) {
       bad++;
