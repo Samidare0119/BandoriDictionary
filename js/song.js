@@ -96,18 +96,6 @@
     grammarTitleEl.textContent = g.pattern;
     const lineText = lines[g.line] || '';
     const lineCn = translations[g.line] || '';
-    const extraExHtml = (g.examples || []).length
-      ? `<div class="grammar-section">
-          <div class="grammar-section-label">拓展例句</div>
-          <ul class="grammar-examples-list">
-            ${g.examples.map(ex => `
-              <li>
-                <div class="grammar-ex-jp">${escapeHtml(ex.jp)}</div>
-                ${ex.cn ? `<div class="grammar-ex-cn">${escapeHtml(ex.cn)}</div>` : ''}
-              </li>`).join('')}
-          </ul>
-        </div>`
-      : '';
 
     grammarBodyEl.innerHTML = `
       <div class="grammar-card-meaning">${escapeHtml(g.meaning)}</div>
@@ -124,8 +112,7 @@
           <div class="grammar-section-label">本曲例句</div>
           <div class="example-line">${highlightExample(lineText, g.surface)}</div>
           ${lineCn ? `<div class="grammar-ex-cn">${escapeHtml(lineCn)}</div>` : ''}
-        </div>` : ''}
-      ${extraExHtml}`;
+        </div>` : ''}`;
 
     grammarModal.hidden = false;
     document.body.classList.add('modal-open');

@@ -59,14 +59,12 @@
     const filtered = allEntries.filter(g => {
       if (activeSong !== 'ALL' && g.songId !== activeSong) return false;
       if (!q) return true;
-      const exText = (g.examples || []).map(e => `${e.jp} ${e.cn}`).join(' ');
       return (g.pattern || '').toLowerCase().includes(q)
         || (g.meaning || '').toLowerCase().includes(q)
         || (g.formation || '').toLowerCase().includes(q)
         || (g.explanation || '').toLowerCase().includes(q)
         || (g.surface || '').toLowerCase().includes(q)
-        || (g.lineText || '').toLowerCase().includes(q)
-        || exText.toLowerCase().includes(q);
+        || (g.lineText || '').toLowerCase().includes(q);
     });
 
     countEl.textContent = `共 ${filtered.length} 个语法点`;
@@ -84,20 +82,6 @@
         h.mark ? `--mark:${h.mark}` : '',
       ].filter(Boolean).join(';');
       const styleAttr = styleVars ? ` style="${styleVars}"` : '';
-
-      const extraExHtml = (g.examples || []).length
-        ? `<div class="grammar-section">
-            <div class="grammar-section-label">拓展例句</div>
-            <ul class="grammar-examples-list">
-              ${g.examples.map(ex => `
-                <li>
-                  <div class="grammar-ex-jp">${escapeHtml(ex.jp)}</div>
-                  ${ex.cn ? `<div class="grammar-ex-cn">${escapeHtml(ex.cn)}</div>` : ''}
-                </li>
-              `).join('')}
-            </ul>
-          </div>`
-        : '';
 
       return `
         <article class="grammar-card"${styleAttr}>
@@ -121,7 +105,6 @@
               ${g.lineCn ? `<div class="grammar-ex-cn">${escapeHtml(g.lineCn)}</div>` : ''}
             </div>
           ` : ''}
-          ${extraExHtml}
         </article>`;
     }).join('');
   }

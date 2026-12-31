@@ -299,7 +299,7 @@
     const numberedLines = (song.lines || []).map((l, i) => `${i}: ${l}`).join('\n');
     const existingList = (song.grammar || []).map(g => `${g.pattern}(line ${g.line}: ${g.surface})`).join('、');
 
-    return `你是 BandoriDictionary 的日语歌词语法讲解助手。请严格按以下规则解析用户给出的语法片段或歌词句，生成包含完整语法介绍和拓展例句的 JSON。
+    return `你是 BandoriDictionary 的日语歌词语法讲解助手。请严格按以下规则解析用户给出的语法片段或歌词句，生成包含完整语法介绍的 JSON。
 
 ## 核心规则
 1. **字段要求**：
@@ -309,7 +309,6 @@
    - meaning: 简洁中文核心含义。
    - formation: 接续方式（说明前接动词/形容词/名词的什么活用形，以及口语缩约规则）。
    - explanation: 完整语法说明（详细讲解语法含义、语感/使用场景、与其他相近语法的区分，并结合本句歌词解释在句中的作用）。
-   - examples: 数组，提供 2~3 个通用地道日语拓展例句，每条为 { "jp": "日文例句", "cn": "中文翻译" }。
 2. 如果用户输入了整句歌词且其中包含多个值得学习的语法点，可提取所有重要语法点；若已经在「已有语法」中则跳过。
 3. **边界确认（questions）**：如果用户输入过于宽泛、或者同一片段有两种不同语法切分方式拿不准，放入 questions 让用户单选；确定无疑的直接放进 entries。
 
@@ -331,8 +330,7 @@ ${rawInput}
       "pattern": "...",
       "meaning": "...",
       "formation": "...",
-      "explanation": "...",
-      "examples": [{ "jp": "...", "cn": "..." }]
+      "explanation": "..."
     }
   ],
   "questions": [],
@@ -736,7 +734,7 @@ ${rawInput}
         b.setAttribute('aria-selected', String(active));
       });
       if (editorMode === 'grammar') {
-        inputLabelEl.textContent = '输入语法片段或粘贴整句歌词（AI 会生成接续、详述与例句）';
+        inputLabelEl.textContent = '输入语法片段或粘贴整句歌词（AI 会生成接续与完整语法说明）';
         inputEl.placeholder = '例如：溶けてく\n或粘贴整句：涙で時間が溶けてく';
         analyzeBtn.textContent = 'AI 解析语法';
       } else {
