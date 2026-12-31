@@ -60,7 +60,7 @@
   const GRAMMAR_GROUPS = [
     { id: 'te-form', label: 'て形衍生', desc: '接在动词て形后的补助、条件与禁止等句型' },
     { id: 'verb-voice', label: '动词活用与态', desc: '使役、被动、可能、意向、命令、假定等活用形态' },
-    { id: 'verb-aux', label: '动词连用与补助', desc: '接在动词ます形（连用形）后的复合与样态表达' },
+    { id: 'verb-aux', label: 'ます形衍生', desc: '接在动词ます形（去ます）后的样态、愿望、复合与伴随表达' },
     { id: 'ta-nai-form', label: 'た形 / ない形衍生', desc: '基于た形、ない形构成的列举、条件与义务句型' },
     { id: 'adj-form', label: '形容词语法', desc: 'い形容词与な形容词的副词化、中顿、条件、让步、名词化等语法' },
     { id: 'particle', label: '助词与副助词', desc: '限定、比较、程度、转折等助词与副助词用法' },
