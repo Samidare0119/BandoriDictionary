@@ -331,6 +331,18 @@
         { "songId": "ishizue-no-hanakanmuri", "line": 17, "surface": "んだ" },
         { "songId": "tarinai", "line": 41, "surface": "んでしょ" }
       ]
+    },
+    {
+      "line": 17,
+      "surface": "駆け上がれ",
+      "pattern": "命令形",
+      "category": "verb-voice",
+      "meaning": "（强烈命令、口号、鼓舞与呼喊）…吧！",
+      "formation": "五段动词词尾う段 → え段（如 駆け上がる → 駆け上がれ、歌う → 歌え）；一段动词去る + ろ（书面偶见 よ，如 突き抜ける → 突き抜けろ）；する → しろ（书面 せよ）；来る → 来い（こい）",
+      "explanation": "动词命令形用来表达强硬的命令、指令或口号。日常对话中直接对他人使用会显得粗鲁生硬，但在摇滚歌词、比赛应援与标语中极为常见，带有热血鼓舞、自我呐喊与冲锋的气势。本句「駆け上がれ fly fly high」由五段动词「駆け上がる」变命令形，意为「奋力冲上去吧！」。",
+      "related": [
+        { "songId": "tarinai", "line": 32, "surface": "突き抜けろ" }
+      ]
     }
   ]
 }
