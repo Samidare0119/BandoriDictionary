@@ -61,7 +61,8 @@
     { id: 'te-form', label: 'て形衍生', desc: '接在动词て形后的补助、条件与禁止等句型' },
     { id: 'verb-voice', label: '动词活用与态', desc: '使役、被动、可能、意向、命令、假定等活用形态' },
     { id: 'verb-aux', label: 'ます形衍生', desc: '接在动词ます形（去ます）后的样态、愿望、复合与伴随表达' },
-    { id: 'ta-nai-form', label: 'た形 / ない形衍生', desc: '基于た形、ない形构成的列举、条件与义务句型' },
+    { id: 'ta-form', label: 'た形衍生', desc: '基于た形构成的列举、条件与经历句型' },
+    { id: 'nai-form', label: 'ない形衍生', desc: '基于ない形构成的否定请求、义务与条件句型' },
     { id: 'adj-form', label: '形容词语法', desc: 'い形容词与な形容词的副词化、中顿、条件、让步、名词化等语法' },
     { id: 'particle', label: '助词与副助词', desc: '限定、比较、程度、转折等助词与副助词用法' },
     { id: 'nominal', label: '形式名词与句尾', desc: '由形式名词或句尾助动词构成的说明、推量与目的句型' },
@@ -82,8 +83,11 @@
     if (/使役|被动|受身|可能形|意向形|命令形|假定形|ば形|〜せる|〜させる|〜れる|〜られる|〜ずに/.test(pat)) {
       return 'verb-voice';
     }
-    if (/〜たり|〜たら|〜たばかり|〜たこと|〜ないで|〜なければ|〜なきゃ|〜なくて/.test(pat)) {
-      return 'ta-nai-form';
+    if (/〜たり|〜たら|〜たばかり|〜たこと/.test(pat)) {
+      return 'ta-form';
+    }
+    if (/〜ないで|〜なければ|〜なきゃ|〜なくて|〜なくても/.test(pat)) {
+      return 'nai-form';
     }
     if (/〜たい|〜たがる|〜すぎる|〜やすい|〜にくい|〜ながら|〜そう|〜始める|〜続ける|〜終わる/.test(pat)) {
       return 'verb-aux';
@@ -100,7 +104,8 @@
 
     // 2. 句型名不足以判断时，再依据接续开头补充判断
     if (/^(?:动词)?て形/.test(form)) return 'te-form';
-    if (/^(?:动词)?(?:た形|ない形)/.test(form)) return 'ta-nai-form';
+    if (/^(?:动词)?た形/.test(form)) return 'ta-form';
+    if (/^(?:动词)?ない形/.test(form)) return 'nai-form';
     if (/^(?:动词)?(?:ます形|连用形)/.test(form)) return 'verb-aux';
     if (/^(?:い形|な形|形容词)/.test(form)) return 'adj-form';
     if (/助词|副助词|格助词/.test(form)) return 'particle';
