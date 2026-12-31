@@ -638,3 +638,27 @@ body.modal-open { overflow: hidden; }
 }
 .grammar-related-link:hover { text-decoration: underline; }
 
+.grammar-card-actions { display: flex; justify-content: flex-start; margin-top: 2px; }
+.grammar-detail-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-cn); font-size: 12.5px; font-weight: 600;
+  color: var(--word-color); background: var(--word-soft);
+  border: 1px solid var(--word-underline); border-radius: 999px;
+  padding: 4px 12px; cursor: pointer;
+  transition: filter .15s ease, background .15s ease;
+}
+.grammar-detail-toggle:hover { filter: brightness(0.96); }
+.grammar-detail-arrow {
+  display: inline-block; font-size: 11px; line-height: 1;
+  transition: transform .18s ease;
+}
+.grammar-detail-toggle[aria-expanded="true"] .grammar-detail-arrow {
+  transform: rotate(180deg);
+}
+.grammar-details {
+  display: flex; flex-direction: column; gap: 10px;
+  padding-top: 10px; border-top: 1px dashed var(--border);
+}
+.grammar-details[hidden] { display: none; }
+
+

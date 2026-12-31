@@ -110,6 +110,7 @@
   for (const entry of allEntries) {
     entry.groupId = classifyGrammar(entry);
     entry.groupLabel = GROUP_MAP.get(entry.groupId).label;
+    entry.uid = `${entry.songId}:${entry.line}:${entry.surface}:${entry.pattern}`;
   }
 
   allEntries.sort((a, b) => {
@@ -122,6 +123,7 @@
   });
 
   let activeSong = 'ALL';
+  const expandedKeys = new Set();
 
   function renderSongPills() {
     const opts = [
@@ -146,6 +148,7 @@
       h.mark ? `--mark:${h.mark}` : '',
     ].filter(Boolean).join(';');
     const styleAttr = styleVars ? ` style="${styleVars}"` : '';
+    const isOpen = expandedKeys.has(g.uid);
 
     return `
       <article class="grammar-card"${styleAttr}>
@@ -158,18 +161,26 @@
           <div class="grammar-section-label">接续</div>
           <div class="grammar-formation">${escapeHtml(g.formation)}</div>
         </div>
-        <div class="grammar-section">
-          <div class="grammar-section-label">语法说明</div>
-          <div class="grammar-explanation">${escapeHtml(g.explanation)}</div>
+        <div class="grammar-card-actions">
+          <button type="button" class="grammar-detail-toggle" data-uid="${escapeHtml(g.uid)}" aria-expanded="${isOpen ? 'true' : 'false'}">
+            <span class="grammar-detail-toggle-text">${isOpen ? '收起详细内容' : '展开详细内容'}</span>
+            <span class="grammar-detail-arrow" aria-hidden="true">▾</span>
+          </button>
         </div>
-        ${g.lineText ? `
+        <div class="grammar-details"${isOpen ? '' : ' hidden'}>
           <div class="grammar-section">
-            <div class="grammar-section-label">歌词原句</div>
-            <div class="example-line">${highlightExample(g.lineText, g.surface)}</div>
-            ${g.lineCn ? `<div class="grammar-ex-cn">${escapeHtml(g.lineCn)}</div>` : ''}
+            <div class="grammar-section-label">语法说明</div>
+            <div class="grammar-explanation">${escapeHtml(g.explanation)}</div>
           </div>
-        ` : ''}
-        ${renderRelatedGrammarHtml(g.relatedExamples)}
+          ${g.lineText ? `
+            <div class="grammar-section">
+              <div class="grammar-section-label">歌词原句</div>
+              <div class="example-line">${highlightExample(g.lineText, g.surface)}</div>
+              ${g.lineCn ? `<div class="grammar-ex-cn">${escapeHtml(g.lineCn)}</div>` : ''}
+            </div>
+          ` : ''}
+          ${renderRelatedGrammarHtml(g.relatedExamples)}
+        </div>
       </article>`;
   }
 
@@ -230,6 +241,25 @@
     renderList();
   });
   searchEl.addEventListener('input', renderList);
+
+  listEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.grammar-detail-toggle');
+    if (!btn) return;
+    const uid = btn.dataset.uid;
+    const card = btn.closest('.grammar-card');
+    const details = card && card.querySelector('.grammar-details');
+    if (!details) return;
+    const willOpen = details.hidden;
+    if (willOpen) {
+      expandedKeys.add(uid);
+    } else {
+      expandedKeys.delete(uid);
+    }
+    details.hidden = !willOpen;
+    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    const labelEl = btn.querySelector('.grammar-detail-toggle-text');
+    if (labelEl) labelEl.textContent = willOpen ? '收起详细内容' : '展开详细内容';
+  });
 
   renderSongPills();
   renderList();
