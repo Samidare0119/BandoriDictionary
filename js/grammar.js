@@ -62,6 +62,7 @@
     { id: 'verb-voice', label: '动词活用与态', desc: '使役、被动、可能、意向、命令、假定等活用形态' },
     { id: 'verb-aux', label: '动词连用与补助', desc: '接在动词ます形（连用形）后的复合与样态表达' },
     { id: 'ta-nai-form', label: 'た形 / ない形衍生', desc: '基于た形、ない形构成的列举、条件与义务句型' },
+    { id: 'adj-form', label: '形容词活用', desc: 'い形容词与な形容词的副词化、中顿、条件与名词化等变形' },
     { id: 'particle', label: '助词与副助词', desc: '限定、比较、程度、转折等助词与副助词用法' },
     { id: 'nominal', label: '形式名词与句尾', desc: '由形式名词或句尾助动词构成的说明、推量与目的句型' },
     { id: 'other', label: '其他句型', desc: '其他常用惯用表达与句型' },
@@ -87,6 +88,9 @@
     if (/〜たい|〜たがる|〜すぎる|〜やすい|〜にくい|〜ながら|〜そう|〜始める|〜続ける|〜終わる/.test(pat)) {
       return 'verb-aux';
     }
+    if (/形容词|副词化|〜く\s*\/\s*〜に|〜くて|〜くなる|〜になる|〜さ/.test(pat)) {
+      return 'adj-form';
+    }
     if (/だけ|より|しか|ばかり|ほど|くらい|ぐらい|こそ|さえ|すら|のに|ので|なんて|なんか|助词/.test(pat)) {
       return 'particle';
     }
@@ -98,6 +102,7 @@
     if (/^(?:动词)?て形/.test(form)) return 'te-form';
     if (/^(?:动词)?(?:た形|ない形)/.test(form)) return 'ta-nai-form';
     if (/^(?:动词)?(?:ます形|连用形)/.test(form)) return 'verb-aux';
+    if (/^(?:い形|な形|形容词)/.test(form)) return 'adj-form';
     if (/助词|副助词|格助词/.test(form)) return 'particle';
     if (/形式名词/.test(form)) return 'nominal';
     return 'other';
