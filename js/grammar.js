@@ -5,13 +5,27 @@
   const countEl = document.getElementById('grammar-count');
 
   let allEntries = [];
+  let allSongs = [];
   let songsMeta = [];
 
   try {
     const idx = await fetchJSON('data/songs.json');
     const covers = idx.covers || {};
-    for (const s of idx.songs || []) {
-      const song = await fetchJSON('data/songs/' + encodeURIComponent(s.id) + '.json');
+    const metas = idx.songs || [];
+    const loaded = await Promise.all(
+      metas.map(async s => {
+        const song = await fetchJSON('data/songs/' + encodeURIComponent(s.id) + '.json');
+        return { meta: s, song };
+      })
+    );
+
+    for (const { meta: s, song } of loaded) {
+      allSongs.push({
+        ...song,
+        id: s.id,
+        title: song.title || s.title,
+        band: song.band || s.band || '',
+      });
       const items = song.grammar || [];
       if (!items.length) continue;
       const highlight = resolveSongHighlight(s, covers);
@@ -28,13 +42,17 @@
         });
       }
     }
+
+    for (const entry of allEntries) {
+      entry.relatedExamples = findCrossSongGrammarExamples(entry, entry.songId, allSongs, 5);
+    }
   } catch (err) {
     listEl.innerHTML = '<p class="error">加载语法本失败：' + escapeHtml(err.message) + '</p>';
     return;
   }
 
   if (!allEntries.length) {
-    listEl.innerHTML = '<p class="empty">还没有收录语法点，去歌曲页点击「＋ 添加生词 / 语法」添加吧。</p>';
+    listEl.innerHTML = '<p class="empty">还没有收录语法点。</p>';
     return;
   }
 
@@ -64,7 +82,11 @@
         || (g.formation || '').toLowerCase().includes(q)
         || (g.explanation || '').toLowerCase().includes(q)
         || (g.surface || '').toLowerCase().includes(q)
-        || (g.lineText || '').toLowerCase().includes(q);
+        || (g.lineText || '').toLowerCase().includes(q)
+        || (g.relatedExamples || []).some(r =>
+          (r.lineText || '').toLowerCase().includes(q)
+          || (r.songTitle || '').toLowerCase().includes(q)
+        );
     });
 
     countEl.textContent = `共 ${filtered.length} 个语法点`;
@@ -105,6 +127,7 @@
               ${g.lineCn ? `<div class="grammar-ex-cn">${escapeHtml(g.lineCn)}</div>` : ''}
             </div>
           ` : ''}
+          ${renderRelatedGrammarHtml(g.relatedExamples)}
         </article>`;
     }).join('');
   }

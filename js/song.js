@@ -24,7 +24,9 @@
   metaEl.textContent = [song.band, song.reading].filter(Boolean).join(' · ');
 
   // 用专辑封面作为虚化背景，并按封面图片应用生词高亮主题色（不阻塞歌词渲染）
-  fetchJSON('data/songs.json').then(idx => {
+  const songsIndexPromise = fetchJSON('data/songs.json').catch(() => null);
+  songsIndexPromise.then(idx => {
+    if (!idx) return;
     const meta = (idx.songs || []).find(s => s.id === id);
     if (!meta) return;
     if (meta.cover) {
@@ -39,7 +41,31 @@
       if (highlight.soft) root.setProperty('--word-soft', highlight.soft);
       if (highlight.mark) root.setProperty('--mark', highlight.mark);
     }
-  }).catch(() => {});
+  });
+
+  // 按需加载其他歌曲数据（仅打开语法弹窗时触发并缓存，不影响初始歌词加载）
+  let allSongsCache = null;
+  let allSongsPromise = null;
+  function loadAllSongs() {
+    if (allSongsCache) return Promise.resolve(allSongsCache);
+    if (!allSongsPromise) {
+      allSongsPromise = songsIndexPromise.then(async idx => {
+        const list = (idx && idx.songs) || [];
+        const loaded = await Promise.all(list.map(async s => {
+          if (s.id === id) return { ...song, id: s.id, title: song.title || s.title };
+          try {
+            const data = await fetchJSON('data/songs/' + encodeURIComponent(s.id) + '.json');
+            return { ...data, id: s.id, title: data.title || s.title };
+          } catch (_) {
+            return null;
+          }
+        }));
+        allSongsCache = loaded.filter(Boolean);
+        return allSongsCache;
+      });
+    }
+    return allSongsPromise;
+  }
 
   const toggleRubyEl = document.getElementById('toggle-ruby');
   const toggleGrammarEl = document.getElementById('toggle-grammar');
@@ -91,12 +117,18 @@
     }).join('');
   }
 
+  let grammarModalSeq = 0;
+
   function showGrammarModal(g) {
     if (!grammarModal) return;
     hideWordCard();
+    const seq = ++grammarModalSeq;
     grammarTitleEl.textContent = g.pattern;
     const lineText = lines[g.line] || '';
     const lineCn = translations[g.line] || '';
+    const initialRelatedHtml = allSongsCache
+      ? renderRelatedGrammarHtml(findCrossSongGrammarExamples(g, id, allSongsCache, 5))
+      : '';
 
     grammarBodyEl.innerHTML = `
       <div class="grammar-card-meaning">${escapeHtml(g.meaning)}</div>
@@ -113,10 +145,20 @@
           <div class="grammar-section-label">本曲例句</div>
           <div class="example-line">${highlightExample(lineText, g.surface)}</div>
           ${lineCn ? `<div class="grammar-ex-cn">${escapeHtml(lineCn)}</div>` : ''}
-        </div>` : ''}`;
+        </div>` : ''}
+      <div id="grammar-modal-related">${initialRelatedHtml}</div>`;
 
     grammarModal.hidden = false;
     document.body.classList.add('modal-open');
+
+    if (!allSongsCache) {
+      loadAllSongs().then(allSongs => {
+        if (seq !== grammarModalSeq || grammarModal.hidden) return;
+        const container = document.getElementById('grammar-modal-related');
+        if (!container) return;
+        container.innerHTML = renderRelatedGrammarHtml(findCrossSongGrammarExamples(g, id, allSongs, 5));
+      }).catch(() => {});
+    }
   }
 
   function closeGrammarModal() {

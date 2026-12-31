@@ -146,6 +146,118 @@ function highlightExample(line, surface) {
   return eLine.slice(0, idx) + '<mark>' + eSurface + '</mark>' + eLine.slice(idx + eSurface.length);
 }
 
+// 从其他歌曲中适当提取相同语法例句：每首歌最多 1 句，最多 maxSongs（默认 5）首歌
+function findCrossSongGrammarExamples(grammar, currentSongId, allSongs, maxSongs = 5) {
+  if (!grammar || !Array.isArray(allSongs) || !allSongs.length || maxSongs <= 0) return [];
+  const songMap = new Map();
+  for (const s of allSongs) {
+    if (s && s.id) songMap.set(s.id, s);
+  }
+
+  const results = [];
+  const usedSongIds = new Set([currentSongId]);
+
+  const pushMatch = (song, lineIdx, surface) => {
+    if (!song || !song.id || usedSongIds.has(song.id) || results.length >= maxSongs) return false;
+    const lineText = (song.lines || [])[lineIdx] || '';
+    if (!lineText.trim() || !surface || !lineText.includes(surface)) return false;
+    usedSongIds.add(song.id);
+    results.push({
+      songId: song.id,
+      songTitle: song.title || song.id,
+      line: lineIdx,
+      lineText,
+      lineCn: (song.translations || [])[lineIdx] || '',
+      surface,
+    });
+    return true;
+  };
+
+  // 1. 优先采用人工精选的跨曲例句（related）
+  if (Array.isArray(grammar.related)) {
+    for (const rel of grammar.related) {
+      if (results.length >= maxSongs) break;
+      if (!rel || !rel.songId) continue;
+      const target = songMap.get(rel.songId);
+      pushMatch(target, rel.line, rel.surface);
+    }
+  }
+
+  // 2. 收集其他歌曲中已标注相同 pattern 的语法条目
+  const normPattern = (grammar.pattern || '').trim();
+  if (normPattern && results.length < maxSongs) {
+    for (const song of allSongs) {
+      if (results.length >= maxSongs) break;
+      if (!song || usedSongIds.has(song.id)) continue;
+      const hit = (song.grammar || []).find(og => (og.pattern || '').trim() === normPattern);
+      if (hit) pushMatch(song, hit.line, hit.surface);
+    }
+  }
+
+  // 3. 若语法条目配置了 match 正则，则自动扫描其余歌曲歌词提取合适例句
+  const rawPatterns = Array.isArray(grammar.match)
+    ? grammar.match
+    : (typeof grammar.match === 'string' && grammar.match ? [grammar.match] : []);
+  const regexes = [];
+  for (const pat of rawPatterns) {
+    try { regexes.push(new RegExp(pat)); } catch (_) {}
+  }
+
+  if (regexes.length && results.length < maxSongs) {
+    for (const song of allSongs) {
+      if (results.length >= maxSongs) break;
+      if (!song || usedSongIds.has(song.id)) continue;
+      const lines = song.lines || [];
+      let fallback = null;
+      let chosen = null;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (!line || !line.trim()) continue;
+        let matchedSurface = null;
+        for (const re of regexes) {
+          const m = re.exec(line);
+          if (m) {
+            matchedSurface = m.slice(1).find(Boolean) || m[0];
+            break;
+          }
+        }
+        if (!matchedSurface) continue;
+        const candidate = { line: i, surface: matchedSurface };
+        // 优先选择不含括号伴唱标记的干净句子
+        if (!/^[（(]/.test(line.trim())) {
+          chosen = candidate;
+          break;
+        }
+        if (!fallback) fallback = candidate;
+      }
+      const picked = chosen || fallback;
+      if (picked) pushMatch(song, picked.line, picked.surface);
+    }
+  }
+
+  return results;
+}
+
+// 渲染「其他歌曲例句」区块（供歌词页语法弹窗与语法本复用）
+function renderRelatedGrammarHtml(relatedList) {
+  if (!Array.isArray(relatedList) || !relatedList.length) return '';
+  return `
+    <div class="grammar-section">
+      <div class="grammar-section-label">其他歌曲例句</div>
+      <div class="grammar-related-list">
+        ${relatedList.map(r => `
+          <div class="grammar-related-item">
+            <div class="example-line">${highlightExample(r.lineText, r.surface)}</div>
+            ${r.lineCn ? `<div class="grammar-ex-cn">${escapeHtml(r.lineCn)}</div>` : ''}
+            <div class="grammar-related-meta">
+              <a class="grammar-related-link" href="song.html?id=${encodeURIComponent(r.songId)}">《${escapeHtml(r.songTitle)}》</a>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+}
+
 // 生词卡片（单例，仅歌词页存在）
 const wordCard = document.getElementById('word-card');
 
