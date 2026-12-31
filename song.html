@@ -41,16 +41,13 @@
       <div class="grammar-modal-body" id="grammar-modal-body"></div>
     </div>
   </div>
-  <button type="button" class="btn-add-word-fab" id="open-word-editor" hidden aria-label="添加生词或语法">＋ 添加笔记</button>
+  <button type="button" class="btn-add-word-fab" id="open-word-editor" hidden aria-label="添加生词">＋ 添加生词</button>
   <button type="button" class="selection-add-pill" id="selection-add-pill" hidden></button>
   <div class="editor-modal" id="editor-modal" hidden role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
     <div class="editor-backdrop" id="editor-backdrop"></div>
     <div class="editor-dialog">
       <div class="editor-head">
-        <div class="editor-mode-tabs" role="tablist" aria-label="添加类型">
-          <button type="button" class="editor-mode-tab is-active" data-mode="word" role="tab" aria-selected="true">添加生词</button>
-          <button type="button" class="editor-mode-tab" data-mode="grammar" role="tab" aria-selected="false">添加语法</button>
-        </div>
+        <h2 id="editor-modal-title">添加生词</h2>
         <div class="editor-head-actions">
           <button type="button" class="picker-action" id="editor-toggle-settings">API 设置</button>
           <button type="button" class="editor-close" id="editor-close" aria-label="关闭">×</button>
@@ -89,7 +86,7 @@
 
       <div class="editor-body" id="editor-body">
         <label class="editor-field">
-          <span id="editor-input-label">输入单词或粘贴整句歌词（AI 会全面拆解句中全部实词）</span>
+          <span>输入单词或粘贴整句歌词（AI 会全面拆解句中全部实词）</span>
           <textarea id="editor-input" rows="3" placeholder="例如：嵐の中で紡がれた&#10;或输入词表：覚悟 駆け上がる クインテット"></textarea>
         </label>
         <div class="editor-actions">

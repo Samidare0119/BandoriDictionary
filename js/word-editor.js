@@ -17,8 +17,6 @@
   const cfgStatusEl = document.getElementById('cfg-status');
 
   const inputEl = document.getElementById('editor-input');
-  const inputLabelEl = document.getElementById('editor-input-label');
-  const modeTabBtns = modal.querySelectorAll('.editor-mode-tab');
   const analyzeBtn = document.getElementById('editor-analyze');
   const statusEl = document.getElementById('editor-status');
   const questionsEl = document.getElementById('editor-questions');
@@ -29,8 +27,7 @@
   if (!openBtn || !modal) return;
 
   let ctx = window.BandoriSongContext || null;
-  let editorMode = 'word'; // 'word' | 'grammar'
-  let lastAnalysis = null; // { mode, entries: [], questions: [], choices: Map, notFound: [] }
+  let lastAnalysis = null; // { entries: [], questions: [], choices: Map, notFound: [] }
   let pendingSelection = '';
 
   function inferDefaultRepo() {
@@ -277,68 +274,7 @@
     return '{\n' + fields.join(',\n') + '\n}\n';
   }
 
-  function validateGrammar(lines, grammarList) {
-    const REQ = ['line', 'surface', 'pattern', 'meaning', 'formation', 'explanation'];
-    const errors = [];
-    for (const g of grammarList) {
-      for (const k of REQ) {
-        if (g[k] === undefined || g[k] === null || g[k] === '') {
-          errors.push(`语法「${g.pattern || g.surface || '?'}」缺少字段 ${k}`);
-        }
-      }
-      if (!Number.isInteger(g.line) || g.line < 0 || g.line >= lines.length) {
-        errors.push(`语法「${g.pattern || g.surface}」行号越界：${g.line}`);
-      } else if (!lines[g.line].includes(g.surface)) {
-        errors.push(`第 ${g.line} 行未找到语法片段「${g.surface}」`);
-      }
-    }
-    return errors;
-  }
-
-  function buildGrammarPrompt(song, rawInput) {
-    const numberedLines = (song.lines || []).map((l, i) => `${i}: ${l}`).join('\n');
-    const existingList = (song.grammar || []).map(g => `${g.pattern}(line ${g.line}: ${g.surface})`).join('、');
-
-    return `你是 BandoriDictionary 的日语歌词语法讲解助手。请严格按以下规则解析用户给出的语法片段或歌词句，生成包含完整语法介绍的 JSON。
-
-## 核心规则
-1. **字段要求**：
-   - line: 整数，0-based 行号（对应下方歌词行号），必须在 lines[line] 中出现该语法。
-   - surface: 字符串，必须与 lines[line] 中的实际写法逐字完全一致（如 "溶けてく"、"傷ついたって"、"終わらせてはいけない"）。
-   - pattern: 简洁规范的语法句型标题（如 "〜ていく（口语：〜てく）"、"〜たって"、"〜てはいけない"）。
-   - meaning: 简洁中文核心含义。
-   - formation: 接续方式（说明前接动词/形容词/名词的什么活用形，以及口语缩约规则）。
-   - explanation: 完整语法说明（详细讲解语法含义、语感/使用场景、与其他相近语法的区分，并结合本句歌词解释在句中的作用）。
-2. 如果用户输入了整句歌词且其中包含多个值得学习的语法点，可提取所有重要语法点；若已经在「已有语法」中则跳过。
-3. **边界确认（questions）**：如果用户输入过于宽泛、或者同一片段有两种不同语法切分方式拿不准，放入 questions 让用户单选；确定无疑的直接放进 entries。
-
-## 歌词（行号: 文本）
-${numberedLines}
-
-## 已有语法（跳过勿重复）
-${existingList || '（无）'}
-
-## 用户输入
-${rawInput}
-
-## 输出 JSON 格式
-{
-  "entries": [
-    {
-      "line": 0,
-      "surface": "...",
-      "pattern": "...",
-      "meaning": "...",
-      "formation": "...",
-      "explanation": "..."
-    }
-  ],
-  "questions": [],
-  "notFound": []
-}`;
-  }
-
-  // ===== Gemini AI 解析 =====
+  // ===== DeepSeek AI 解析 =====
   function buildGeminiPrompt(song, rawInput) {
     const numberedLines = (song.lines || []).map((l, i) => `${i}: ${l}`).join('\n');
     const existingList = (song.words || []).map(w => `${w.lemma}(line ${w.line}: ${w.surface})`).join('、');
@@ -487,13 +423,11 @@ ${rawInput}
       questionsEl.innerHTML = '';
     }
 
-    const mode = lastAnalysis.mode || 'word';
     const candidateItems = getFinalCandidateItems();
     const candidates = candidateItems.map(item => item.entry);
     const lines = ctx.song.lines || [];
-    const validationErrs = mode === 'grammar'
-      ? validateGrammar(lines, candidates)
-      : validateWords(lines, sortWords(lines, [...(ctx.song.words || []), ...candidates]));
+    const merged = sortWords(lines, [...(ctx.song.words || []), ...candidates]);
+    const validationErrs = validateWords(lines, merged);
 
     previewEl.hidden = false;
     const notFoundHtml = notFound.length
@@ -504,40 +438,24 @@ ${rawInput}
       : '';
 
     const itemsHtml = candidateItems.length
-      ? candidateItems.map(({ entry: w, source, sourceIdx }) => {
-          if (mode === 'grammar') {
-            return `
-              <div class="editor-preview-item">
-                <div class="editor-preview-main">
-                  <span class="editor-preview-line">L${w.line}</span>
-                  <span class="editor-preview-lemma">${escapeHtml(w.pattern)}</span>
-                  <button type="button" class="editor-remove-item" data-source="${source}" data-sidx="${sourceIdx}" title="移除此条">×</button>
-                </div>
-                <div class="editor-preview-sub">
-                  原文「${escapeHtml(w.surface)}」· ${escapeHtml(w.meaning)}
-                </div>
-                <div class="editor-preview-sub">接续：${escapeHtml(w.formation)}</div>
-                <div class="editor-preview-sub">${escapeHtml(w.explanation)}</div>
-              </div>`;
-          }
-          return `
-            <div class="editor-preview-item">
-              <div class="editor-preview-main">
-                <span class="editor-preview-line">L${w.line}</span>
-                <span class="editor-preview-lemma">${escapeHtml(w.lemma)}</span>
-                <span class="editor-preview-reading">[${escapeHtml(w.reading)}]${w.accent !== undefined && w.accent !== null && w.accent !== '' ? ` · 声调[${escapeHtml(String(w.accent))}]` : ''}</span>
-                <span class="word-card-pos">${escapeHtml(w.pos)}</span>
-                <button type="button" class="editor-remove-item" data-source="${source}" data-sidx="${sourceIdx}" title="移除此条">×</button>
-              </div>
-              <div class="editor-preview-sub">
-                原文「${escapeHtml(w.surface)}」· ${escapeHtml(w.meaning)}${w.origin ? ` · 词源：${escapeHtml(w.origin)}` : ''}
-              </div>
-            </div>`;
-        }).join('')
-      : `<div class="editor-empty">没有可添加的新${mode === 'grammar' ? '语法' : '词条'}（可能已存在或未匹配到）。</div>`;
+      ? candidateItems.map(({ entry: w, source, sourceIdx }) => `
+          <div class="editor-preview-item">
+            <div class="editor-preview-main">
+              <span class="editor-preview-line">L${w.line}</span>
+              <span class="editor-preview-lemma">${escapeHtml(w.lemma)}</span>
+              <span class="editor-preview-reading">[${escapeHtml(w.reading)}]${w.accent !== undefined && w.accent !== null && w.accent !== '' ? ` · 声调[${escapeHtml(String(w.accent))}]` : ''}</span>
+              <span class="word-card-pos">${escapeHtml(w.pos)}</span>
+              <button type="button" class="editor-remove-item" data-source="${source}" data-sidx="${sourceIdx}" title="移除此条">×</button>
+            </div>
+            <div class="editor-preview-sub">
+              原文「${escapeHtml(w.surface)}」· ${escapeHtml(w.meaning)}${w.origin ? ` · 词源：${escapeHtml(w.origin)}` : ''}
+            </div>
+          </div>
+        `).join('')
+      : '<div class="editor-empty">没有可添加的新词条（可能均已存在或未匹配到）。</div>';
 
     previewEl.innerHTML = `
-      <div class="editor-section-title">待写入${mode === 'grammar' ? '语法' : '词条'}（${candidates.length} 条）</div>
+      <div class="editor-section-title">待写入词条（${candidates.length} 条）</div>
       ${notFoundHtml}
       ${errHtml}
       <div class="editor-preview-list">${itemsHtml}</div>
@@ -592,7 +510,7 @@ ${rawInput}
     }
     const raw = inputEl.value.trim();
     if (!raw) {
-      setStatus(editorMode === 'grammar' ? '请输入或划选语法片段' : '请输入或划选至少一个单词', 'error');
+      setStatus('请输入或划选至少一个单词', 'error');
       return;
     }
 
@@ -602,10 +520,7 @@ ${rawInput}
     setStatus('DeepSeek 解析中…');
 
     try {
-      const prompt = editorMode === 'grammar'
-        ? buildGrammarPrompt(ctx.song, raw)
-        : buildGeminiPrompt(ctx.song, raw);
-      const result = await callDeepSeek(settings, prompt);
+      const result = await callDeepSeek(settings, buildGeminiPrompt(ctx.song, raw));
       const entries = Array.isArray(result.entries) ? result.entries : [];
       const questions = Array.isArray(result.questions) ? result.questions : [];
       const notFound = Array.isArray(result.notFound) ? result.notFound : [];
@@ -614,7 +529,7 @@ ${rawInput}
         if (!q.id) q.id = 'q' + i;
         choices.set(q.id, 0);
       });
-      lastAnalysis = { mode: editorMode, entries, questions, choices, notFound };
+      lastAnalysis = { entries, questions, choices, notFound };
       setStatus('');
       renderQuestionsAndPreview();
     } catch (err) {
@@ -628,7 +543,6 @@ ${rawInput}
     const settings = loadSettings();
     const candidates = getFinalCandidateEntries();
     if (!ctx || !candidates.length) return;
-    const mode = (lastAnalysis && lastAnalysis.mode) || editorMode;
 
     const commitBtn = document.getElementById('editor-commit');
     if (commitBtn) commitBtn.disabled = true;
@@ -651,43 +565,27 @@ ${rawInput}
 
       const remoteSong = JSON.parse(base64ToUtf8(getData.content));
       const lines = remoteSong.lines || ctx.song.lines || [];
-      let toAdd = [];
-      let commitMsg = '';
-      let mergedGrammar = null;
-      let mergedWords = null;
+      const existingWords = remoteSong.words || [];
+      const seenLemma = new Set(existingWords.map(w => w.lemma));
+      const seenPos = new Set(existingWords.map(w => `${w.line}:${w.surface}`));
 
-      if (mode === 'grammar') {
-        const existingGrammar = remoteSong.grammar || [];
-        const seenG = new Set(existingGrammar.map(g => `${g.line}:${g.surface}:${g.pattern}`));
-        toAdd = candidates.filter(g => !seenG.has(`${g.line}:${g.surface}:${g.pattern}`));
-        if (!toAdd.length) {
-          setStatus('这些语法在仓库中已存在，无需重复提交', 'ok');
-          return;
-        }
-        mergedGrammar = [...existingGrammar, ...toAdd].sort((a, b) => a.line - b.line);
-        const errs = validateGrammar(lines, mergedGrammar);
-        if (errs.length) throw new Error(errs.join('；'));
-        remoteSong.grammar = mergedGrammar;
-        const labels = toAdd.map(g => g.pattern).slice(0, 3).join('、') + (toAdd.length > 3 ? ' 等' : '');
-        commitMsg = `为《${remoteSong.title}》补充语法：${labels}`;
-      } else {
-        const existingWords = remoteSong.words || [];
-        const seenLemma = new Set(existingWords.map(w => w.lemma));
-        const seenPos = new Set(existingWords.map(w => `${w.line}:${w.surface}`));
-        toAdd = candidates.filter(w => !seenLemma.has(w.lemma) && !seenPos.has(`${w.line}:${w.surface}`));
-        if (!toAdd.length) {
-          setStatus('这些词在仓库中已存在，无需重复提交', 'ok');
-          return;
-        }
-        mergedWords = sortWords(lines, [...existingWords, ...toAdd]);
-        const errs = validateWords(lines, mergedWords);
-        if (errs.length) throw new Error(errs.join('；'));
-        remoteSong.words = mergedWords;
-        const addedLabels = toAdd.map(w => w.lemma).slice(0, 5).join('、') + (toAdd.length > 5 ? ' 等' : '');
-        commitMsg = `为《${remoteSong.title}》补充生词：${addedLabels}`;
+      const toAdd = candidates.filter(w => !seenLemma.has(w.lemma) && !seenPos.has(`${w.line}:${w.surface}`));
+      if (!toAdd.length) {
+        setStatus('这些词在仓库中已存在，无需重复提交', 'ok');
+        return;
       }
 
+      const mergedWords = sortWords(lines, [...existingWords, ...toAdd]);
+      const errs = validateWords(lines, mergedWords);
+      if (errs.length) {
+        throw new Error(errs.join('；'));
+      }
+
+      remoteSong.words = mergedWords;
       const newContent = formatSongJson(remoteSong);
+      const addedLabels = toAdd.map(w => w.lemma).slice(0, 5).join('、') + (toAdd.length > 5 ? ' 等' : '');
+      const commitMsg = `为《${remoteSong.title}》补充生词：${addedLabels}`;
+
       const putRes = await fetch(apiUrl, {
         method: 'PUT',
         headers: { ...headers, 'Content-Type': 'application/json' },
@@ -703,51 +601,23 @@ ${rawInput}
         throw new Error(putData.message || `提交失败 (HTTP ${putRes.status})`);
       }
 
-      if (mode === 'grammar' && ctx.updateGrammar) {
-        ctx.updateGrammar(mergedGrammar);
-      } else if (mergedWords) {
-        ctx.updateWords(mergedWords);
-      }
+      // 立即刷新当前页面歌词高亮
+      ctx.updateWords(mergedWords);
       inputEl.value = '';
       lastAnalysis = null;
       questionsEl.hidden = true;
       previewEl.hidden = true;
 
       const commitUrl = putData.commit && putData.commit.html_url;
-      const unitLabel = mode === 'grammar' ? '个语法' : '个生词';
       statusEl.className = 'editor-status is-ok';
       statusEl.innerHTML = commitUrl
-        ? `✓ 已添加 ${toAdd.length} ${unitLabel}并推送到 GitHub（<a href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener">查看提交</a>）`
-        : `✓ 已添加 ${toAdd.length} ${unitLabel}并推送到 GitHub`;
+        ? `✓ 已添加 ${toAdd.length} 个生词并推送到 GitHub（<a href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener">查看提交</a>）`
+        : `✓ 已添加 ${toAdd.length} 个生词并推送到 GitHub`;
     } catch (err) {
       setStatus('提交失败：' + err.message, 'error');
       if (commitBtn) commitBtn.disabled = false;
     }
   }
-
-  modeTabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      editorMode = btn.dataset.mode;
-      modeTabBtns.forEach(b => {
-        const active = b.dataset.mode === editorMode;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      if (editorMode === 'grammar') {
-        inputLabelEl.textContent = '输入语法片段或粘贴整句歌词（AI 会生成接续与完整语法说明）';
-        inputEl.placeholder = '例如：溶けてく\n或粘贴整句：涙で時間が溶けてく';
-        analyzeBtn.textContent = 'AI 解析语法';
-      } else {
-        inputLabelEl.textContent = '输入单词或粘贴整句歌词（AI 会全面拆解句中全部实词）';
-        inputEl.placeholder = '例如：嵐の中で紡がれた\n或输入词表：覚悟 駆け上がる クインテット';
-        analyzeBtn.textContent = 'AI 解析词条';
-      }
-      lastAnalysis = null;
-      questionsEl.hidden = true;
-      previewEl.hidden = true;
-      setStatus('');
-    });
-  });
 
   analyzeBtn.addEventListener('click', handleAnalyze);
 })();
