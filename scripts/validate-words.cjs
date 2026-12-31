@@ -70,5 +70,21 @@ if (Array.isArray(s.rubyLines)) {
   }
 }
 
-console.log('词条数 ' + s.words.length + '，' + (bad === 0 ? '全部通过 ✓' : '有 ' + bad + ' 行失败 ✗'));
+if (Array.isArray(s.grammar)) {
+  const G_REQ = ['line', 'surface', 'pattern', 'meaning', 'formation', 'explanation'];
+  for (const g of s.grammar) {
+    for (const k of G_REQ) {
+      if (g[k] === undefined || g[k] === null || g[k] === '') {
+        bad++;
+        console.log('GRAMMAR 缺少字段 ' + k + ': ' + JSON.stringify(g));
+      }
+    }
+    if (typeof g.line === 'number' && s.lines[g.line] && !s.lines[g.line].includes(g.surface)) {
+      bad++;
+      console.log('GRAMMAR LINE ' + g.line + ' 未找到 surface: ' + g.surface);
+    }
+  }
+}
+
+console.log('词条数 ' + s.words.length + (Array.isArray(s.grammar) ? '，语法数 ' + s.grammar.length : '') + '，' + (bad === 0 ? '全部通过 ✓' : '有 ' + bad + ' 行失败 ✗'));
 process.exit(bad === 0 ? 0 : 1);

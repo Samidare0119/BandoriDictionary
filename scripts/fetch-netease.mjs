@@ -363,6 +363,9 @@ function formatSongJson(song) {
   }
   fields.push(`  "translations": ${formatStrArr(song.translations)}`);
   fields.push(`  "words": ${formatWordsArr(song.words)}`);
+  if (Array.isArray(song.grammar) && song.grammar.length) {
+    fields.push(`  "grammar": ${JSON.stringify(song.grammar, null, 2).replace(/\n/g, '\n  ')}`);
+  }
 
   return '{\n' + fields.join(',\n') + '\n}\n';
 }
@@ -453,6 +456,7 @@ async function syncSong({ neteaseId, slug, band, reading, title, gap, forceCover
     ...(existing && Array.isArray(existing.rubyLines) && existing.rubyLines.length === lines.length ? { rubyLines: existing.rubyLines } : {}),
     translations,
     words,
+    ...(existing && Array.isArray(existing.grammar) && existing.grammar.length ? { grammar: existing.grammar } : {}),
   };
 
   fs.mkdirSync(SONGS_DIR, { recursive: true });
