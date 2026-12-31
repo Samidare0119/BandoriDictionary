@@ -42,6 +42,7 @@
   }).catch(() => {});
 
   const toggleRubyEl = document.getElementById('toggle-ruby');
+  const toggleGrammarEl = document.getElementById('toggle-grammar');
   const grammarModal = document.getElementById('grammar-modal');
   const grammarBackdrop = document.getElementById('grammar-backdrop');
   const grammarCloseBtn = document.getElementById('grammar-close');
@@ -176,5 +177,13 @@
     };
     toggleRubyEl.addEventListener('change', applyRuby);
     applyRuby();
+  }
+
+  if (toggleGrammarEl) {
+    const applyGrammar = () => {
+      document.body.classList.toggle('show-grammar', toggleGrammarEl.checked);
+    };
+    toggleGrammarEl.addEventListener('change', applyGrammar);
+    applyGrammar();
   }
 })();

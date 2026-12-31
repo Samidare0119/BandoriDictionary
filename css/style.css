@@ -564,7 +564,8 @@ body.modal-open { overflow: hidden; }
 .quiz-done p { color: var(--muted); }
 
 /* 语法标签、弹窗与语法本页面 */
-.lyric-grammar-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.lyric-grammar-row { display: none; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.show-grammar .lyric-grammar-row { display: flex; }
 .grammar-tag {
   display: inline-flex; align-items: center; gap: 4px;
   font-family: var(--font-jp); font-size: 12px; font-weight: 600;
