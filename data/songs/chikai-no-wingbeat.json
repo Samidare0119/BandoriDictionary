@@ -245,6 +245,7 @@
     { "line": 43, "surface": "痛み", "lemma": "痛む", "reading": "いたむ", "accent": 2, "pos": "動詞・自動", "meaning": "疼痛；痛苦" },
     { "line": 43, "surface": "勇気", "lemma": "勇気", "reading": "ゆうき", "accent": 1, "pos": "名詞", "meaning": "勇气" },
     { "line": 43, "surface": "源", "lemma": "源", "reading": "みなもと", "accent": 0, "pos": "名詞", "meaning": "源头；源泉" },
+    { "line": 44, "surface": "さらけ出し", "lemma": "さらけ出す", "reading": "さらけだす", "accent": 4, "pos": "動詞・他動", "meaning": "暴露；坦白；倾吐" },
     { "line": 46, "surface": "音色", "lemma": "音色", "reading": "ねいろ", "accent": 0, "pos": "名詞", "meaning": "音色；音质" },
     { "line": 50, "surface": "抱いて", "lemma": "抱く", "reading": "だく", "accent": 1, "pos": "動詞・他動", "meaning": "抱；怀抱；怀有" },
     { "line": 51, "surface": "元", "lemma": "元", "reading": "もと", "accent": 2, "pos": "名詞", "meaning": "身边；原来；根源" },
