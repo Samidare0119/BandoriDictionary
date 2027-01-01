@@ -95,6 +95,10 @@ if (Array.isArray(s.grammar)) {
       bad++;
       console.log('GRAMMAR category 非法: ' + JSON.stringify(g.category));
     }
+    if (g.resultPos !== undefined && (typeof g.resultPos !== 'string' || !g.resultPos.trim())) {
+      bad++;
+      console.log('GRAMMAR resultPos 必须为非空字符串: ' + JSON.stringify(g.resultPos));
+    }
     if (typeof g.line === 'number' && s.lines[g.line] && !s.lines[g.line].includes(g.surface)) {
       bad++;
       console.log('GRAMMAR LINE ' + g.line + ' 未找到 surface: ' + g.surface);

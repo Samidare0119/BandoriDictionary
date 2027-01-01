@@ -171,6 +171,12 @@
           <div class="grammar-section-label">接续</div>
           <div class="grammar-formation">${escapeHtml(g.formation)}</div>
         </div>
+        ${g.resultPos ? `
+          <div class="grammar-pos-row">
+            <span class="grammar-section-label">变形后</span>
+            <span class="grammar-pos-pill">${escapeHtml(g.resultPos)}</span>
+          </div>
+        ` : ''}
         <div class="grammar-card-actions">
           <button type="button" class="grammar-detail-toggle" data-uid="${escapeHtml(g.uid)}" aria-expanded="${isOpen ? 'true' : 'false'}">
             <span class="grammar-detail-toggle-text">${isOpen ? '收起详细内容' : '展开详细内容'}</span>
@@ -202,6 +208,7 @@
       return (g.pattern || '').toLowerCase().includes(q)
         || (g.meaning || '').toLowerCase().includes(q)
         || (g.formation || '').toLowerCase().includes(q)
+        || (g.resultPos || '').toLowerCase().includes(q)
         || (g.explanation || '').toLowerCase().includes(q)
         || (g.surface || '').toLowerCase().includes(q)
         || (g.lineText || '').toLowerCase().includes(q)

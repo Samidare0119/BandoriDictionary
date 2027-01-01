@@ -136,6 +136,12 @@
         <div class="grammar-section-label">接续</div>
         <div class="grammar-formation">${escapeHtml(g.formation)}</div>
       </div>
+      ${g.resultPos ? `
+        <div class="grammar-pos-row">
+          <span class="grammar-section-label">变形后</span>
+          <span class="grammar-pos-pill">${escapeHtml(g.resultPos)}</span>
+        </div>
+      ` : ''}
       <div class="grammar-section">
         <div class="grammar-section-label">语法说明</div>
         <div class="grammar-explanation">${escapeHtml(g.explanation)}</div>
