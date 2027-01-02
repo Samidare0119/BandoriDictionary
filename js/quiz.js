@@ -353,13 +353,20 @@ function checkAnswer(input, word) {
 
     const input = document.getElementById('quiz-input');
     const form = document.getElementById('quiz-form');
+    const submitBtn = form.querySelector('button[type="submit"]');
     const revealBtn = document.getElementById('quiz-reveal');
     const feedback = document.getElementById('quiz-feedback');
+    let revealed = false;
     if (shouldFocus) input.focus();
 
     form.onsubmit = (e) => {
       e.preventDefault();
       if (checkAnswer(input.value, w)) {
+        if (revealed) {
+          pos++;
+          render({ focus: true });
+          return;
+        }
         const pitchHtml = renderPitchAccent(w.reading, w.accent);
         feedback.innerHTML = `
           <div class="correct">✓ 正确！</div>
@@ -375,6 +382,10 @@ function checkAnswer(input, word) {
         const nextBtn = document.getElementById('quiz-next');
         nextBtn.onclick = () => { pos++; render({ focus: true }); };
         nextBtn.focus();
+      } else if (revealed) {
+        const msgEl = document.getElementById('quiz-retype-msg');
+        if (msgEl) msgEl.innerHTML = '<span class="wrong">✗ 输入有误，请再输入一遍正确答案</span>';
+        input.select();
       } else {
         feedback.innerHTML = '<span class="wrong">✗ 不对，再试试</span>';
         input.select();
@@ -382,19 +393,22 @@ function checkAnswer(input, word) {
     };
 
     revealBtn.onclick = () => {
+      revealed = true;
       const pitchHtml = renderPitchAccent(w.reading, w.accent);
       feedback.innerHTML = `
+        <div class="quiz-retype-hint" id="quiz-retype-msg">请手动输入一遍正确答案以进入下一个词</div>
         <div class="quiz-answer">
           <div>辞书形：<b>${escapeHtml(w.lemma)}</b></div>
           <div>假名：${escapeHtml(w.reading)}</div>
           ${pitchHtml ? `<div class="quiz-answer-pitch">声调：${pitchHtml}</div>` : ''}
           <div>罗马音：${escapeHtml(toRomaji(w.reading))}</div>
           ${w.origin ? `<div>词源：${escapeHtml(w.origin)}</div>` : ''}
-        </div>
-        <div class="quiz-next"><button class="btn btn-primary" id="quiz-next">下一个 →</button></div>`;
-      form.style.display = 'none';
+        </div>`;
       revealBtn.style.display = 'none';
-      document.getElementById('quiz-next').onclick = () => { pos++; render({ focus: true }); };
+      if (submitBtn) submitBtn.textContent = '确认';
+      input.value = '';
+      input.placeholder = '输入一遍正确答案…';
+      input.focus();
     };
   }
 
