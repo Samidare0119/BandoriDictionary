@@ -29,6 +29,16 @@
         "soft": "#E9F8FB",
         "mark": "#CCEFF7"
       }
+    },
+    "assets/covers/wreath-of-brave.jpg": {
+      "album": "Tempest/Wreath of Brave",
+      "albumId": 248476415,
+      "highlight": {
+        "color": "#6D44A6",
+        "underline": "#B89CE0",
+        "soft": "#F4EFFC",
+        "mark": "#E6DAF9"
+      }
     }
   },
   "songs": [
@@ -54,6 +64,13 @@
       "band": "Morfonica",
       "reading": "ちかいのウィングビート",
       "cover": "assets/covers/chikai-no-wingbeat.jpg"
+    },
+    {
+      "id": "wreath-of-brave",
+      "title": "Wreath of Brave",
+      "band": "Morfonica",
+      "reading": "リース・オブ・ブレイブ",
+      "cover": "assets/covers/wreath-of-brave.jpg"
     }
   ]
 }
